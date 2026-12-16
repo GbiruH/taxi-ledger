@@ -295,7 +295,7 @@ function renderQuick(){
   $("todayAmt").textContent=money(list.reduce((s,r)=>s+r.net,0));
   const box=$("todayList");box.innerHTML="";
   if(!list.length)box.innerHTML='<div class="empty">今天還沒有紀錄，點上方平台記一筆</div>';
-  list.forEach((r,i)=>box.appendChild(recRow(r,i)));
+  list.slice().reverse().forEach((r,i)=>box.appendChild(recRow(r,list.length-1-i)));
 }
 function buildTiles(){
   const box=$("tiles");box.innerHTML="";
@@ -410,7 +410,7 @@ function renderHistory(){
   $("selDayAmt").textContent=money(list.reduce((s,r)=>s+r.net,0));
   const box=$("dayList");box.innerHTML="";
   if(!list.length)box.innerHTML='<div class="empty">這天沒有紀錄</div>';
-  list.forEach((r,i)=>box.appendChild(recRow(r,i)));
+  list.slice().reverse().forEach((r,i)=>box.appendChild(recRow(r,list.length-1-i)));
 }
 $("calPrev").onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderHistory();};
 $("calNext").onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderHistory();};
