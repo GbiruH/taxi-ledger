@@ -107,6 +107,58 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .wdays button.on{background:#2f9bff;color:#fff}
 .back{background:none;border:0;color:#2f9bff;font-size:24px;padding:0 6px 0 0}
 .note{color:#8a8f9a;font-size:14px;line-height:1.6}
+
+/* 新增收入記錄頁 */
+#addSheet{bottom:calc(64px + env(safe-area-inset-bottom));padding-bottom:10px;overflow-y:auto}
+#addSheet .st{margin-bottom:14px}
+#addSheet .st .ttl{flex:1;text-align:center;font-size:26px}
+#addSheet .back{color:#fff;font-size:34px;line-height:1}
+#addTopSave{background:none;border:0;color:#8a8f9a;font-size:20px;font-weight:700;padding:4px 0 4px 8px}
+#addTopSave.ready{color:#2f9bff}
+.pvcard{background:#1b1e24;border-radius:22px;overflow:hidden;margin-bottom:12px}
+.pvhead{background:#35a7f5;color:#fff;display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:20px;font-weight:700}
+.pvhead .dollar{width:34px;height:34px;border-radius:50%;background:#fff;color:#35a7f5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.pvhead .pvn{font-weight:500;opacity:.92}
+.pvbody{padding:6px 18px 9px}
+.pvbody .kv{font-size:19px;padding:5px 0;color:#e8eaef}
+.pvbody .kv+.kv{border-top:1px solid #2b2f38}
+.pvbody .kv b{font-size:24px;font-weight:800}
+.platwrap{position:relative;margin-bottom:12px}
+.platbtn{width:100%;display:flex;align-items:center;gap:12px;background:#1b1e24;border:1.5px solid #4a4f5a;border-radius:999px;padding:9px 12px 9px 14px;color:#fff;text-align:left}
+.platbtn .pic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.28);flex:none}
+.platbtn .pnm{font-size:21px;font-weight:700;white-space:nowrap}
+.platbtn .phint{color:#8a8f9a;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.platbtn .chev{margin-left:auto;width:42px;height:42px;border:2px solid #6b7280;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.platbtn .chev svg{width:18px;height:18px;fill:none;stroke:#c9ccd4;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.platmenu{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#22252d;border:1px solid #3a3f4a;border-radius:18px;padding:8px;z-index:120;display:none;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+.platmenu.on{display:block}
+.platmenu button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:#fff;padding:9px 10px;border-radius:12px;text-align:left}
+.platmenu button:active{background:#2e323c}
+.platmenu .pic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.28);flex:none}
+.platmenu .pnm{font-size:18px;font-weight:700}
+.platmenu .phint{color:#8a8f9a;font-size:14px}
+#addOpts{margin:0 0 12px}
+.fcard{background:#1b1e24;border-radius:22px;padding:11px 16px 13px;margin-bottom:12px}
+.fcard .fl{display:flex;align-items:center;gap:8px;color:#35a7f5;font-size:19px;font-weight:700;margin-bottom:9px}
+.fcard .fl svg{width:23px;height:23px;fill:none;stroke:#35a7f5;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fcard .fl .fill{fill:#35a7f5;stroke:none}
+.dtrow{display:flex;gap:12px}
+.dtwrap{position:relative;flex:1.55;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;color:#fff;font-size:19px;font-weight:600;overflow:hidden}
+.dtwrap.time{flex:1}
+.dtwrap svg{width:24px;height:24px;fill:none;stroke:#c9ccd4;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dtwrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:none;color-scheme:dark}
+.amtrow{display:flex;align-items:center;gap:12px;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:56px;padding:0 18px 0 12px}
+.amtrow .dollar{width:42px;height:42px;border-radius:50%;background:#d7dae0;color:#3a3f4a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:none}
+.amtrow input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:21px}
+.amtrow input::placeholder{color:#a8adb8}
+.amtrow .clr{background:none;border:0;color:#e8eaef;font-size:24px;padding:4px 2px;line-height:1}
+.noterow{display:flex;align-items:center;gap:12px;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:56px;padding:0 20px}
+.noterow svg{width:24px;height:24px;fill:#c9ccd4;flex:none}
+.noterow input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:19px}
+.noterow input::placeholder{color:#a8adb8}
+#addSave{display:flex;align-items:center;justify-content:center;gap:10px;background:#14507e;color:#7d8a99;border-radius:20px;padding:16px;font-size:22px}
+#addSave svg{width:26px;height:26px;fill:currentColor}
+#addSave.ready{background:#2f9bff;color:#fff}
 </style>
 </head>
 <body>
@@ -186,19 +238,41 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 
 <!-- 新增記錄 -->
 <div class="sheet" id="addSheet">
-  <div class="st"><button class="back" id="addBack">‹</button><span style="flex:1;text-align:center">新增收入記錄</span></div>
-  <div class="card" style="background:#123a5e">
-    <div class="kv"><span>實際收入</span><b class="green" id="addNet">$0</b></div>
-    <div class="kv"><span>原始車資</span><b class="blue" id="addFare">$0</b></div>
-    <div class="kv"><span>平台抽成</span><b class="red" id="addComm">-</b></div>
+  <div class="st"><button class="back" id="addBack">‹</button><span class="ttl">新增收入記錄</span><button id="addTopSave">✓ 儲存</button></div>
+  <div class="pvcard">
+    <div class="pvhead"><span class="dollar">$</span><span>收入預覽</span><span class="pvn" id="addPvPlat"></span></div>
+    <div class="pvbody">
+      <div class="kv"><span>實際收入</span><b class="green" id="addNet">$0</b></div>
+      <div class="kv"><span>原始車資</span><b class="blue" id="addFare">$0</b></div>
+      <div class="kv"><span>平台抽成</span><b class="red" id="addComm">-$0</b></div>
+    </div>
   </div>
-  <div class="field"><label>平台</label><select id="addPlat"></select></div>
-  <div class="opts" id="addOpts" style="margin:0 0 12px"></div>
-  <div class="field"><label>日期</label><input type="date" id="addDate"></div>
-  <div class="field"><label>時間</label><input type="time" id="addTime"></div>
-  <div class="field"><label id="addAmtLabel">金額</label><input type="number" inputmode="numeric" id="addAmt" placeholder="輸入金額"></div>
-  <div class="field"><label>備註（選填）</label><input type="text" id="addNote" placeholder="備註"></div>
-  <button class="bigbtn" id="addSave">儲存記錄</button>
+  <div class="platwrap">
+    <button class="platbtn" id="addPlatBtn">
+      <span class="pic" id="addPlatIcon"></span>
+      <span class="pnm" id="addPlatName"></span>
+      <span class="phint" id="addPlatHint"></span>
+      <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+    </button>
+    <div class="platmenu" id="addPlatMenu"></div>
+  </div>
+  <div class="opts" id="addOpts"></div>
+  <div class="fcard">
+    <div class="fl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>日期和時間</span></div>
+    <div class="dtrow">
+      <label class="dtwrap"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="addDateText"></span><input type="date" id="addDate"></label>
+      <label class="dtwrap time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span id="addTimeText"></span><input type="time" id="addTime"></label>
+    </div>
+  </div>
+  <div class="fcard">
+    <div class="fl"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>車資金額</span></div>
+    <div class="amtrow"><span class="dollar">$</span><input type="number" inputmode="numeric" id="addAmt" placeholder="請輸入實收金額…"><button class="clr" id="addAmtClear">✕</button></div>
+  </div>
+  <div class="fcard">
+    <div class="fl"><svg class="fill" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5" fill="#1b1e24"/></svg><span>備註（選填）</span></div>
+    <div class="noterow"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5" fill="#262a32"/></svg><input type="text" id="addNote" placeholder="輸入備註…(選填)"></div>
+  </div>
+  <button class="bigbtn" id="addSave"><svg viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7" fill="#14507e"/></svg><span>儲存記錄</span></button>
 </div>
 
 <nav>
@@ -415,43 +489,70 @@ function renderHistory(){
 $("calPrev").onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderHistory();};
 $("calNext").onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderHistory();};
 /* add record */
-let addOpt=null;
+let addOpt=null,addPid="uber";
+function addHint(p){return "抽成 "+(p.options?rateLabel(p.id,addOpt):p.rate)+"（"+(p.input==="fare"?"請輸入原始車資":"請輸入實收")+"…）";}
+function renderAddPlat(){
+  const p=plat(addPid);
+  const ic=$("addPlatIcon");ic.textContent=p.short;ic.style.background=p.bg;ic.style.color=p.fg;
+  ic.style.fontSize=p.short.length>3?"14px":"20px";
+  $("addPlatName").textContent=p.name;
+  $("addPlatHint").textContent=addHint(p);
+  $("addPvPlat").textContent=p.name;
+  $("addAmt").placeholder=p.input==="fare"?"請輸入原始車資…":"請輸入實收金額…";
+}
+function buildAddMenu(){
+  const menu=$("addPlatMenu");menu.innerHTML="";
+  PLATFORMS.forEach(p=>{const b=document.createElement("button");
+    b.innerHTML=`<span class="pic" style="background:${p.bg};color:${p.fg};font-size:${p.short.length>3?12:17}px">${p.short}</span><span class="pnm">${p.name}</span><span class="phint">抽成 ${p.options?p.options.map(o=>o.rate).join("/"):p.rate}</span>`;
+    b.onclick=()=>{addPid=p.id;addOpt=p.options?p.options[0].id:null;menu.classList.remove("on");
+      renderAddPlat();renderAddOpts();renderAddPreview();};
+    menu.appendChild(b);});
+}
 function renderAddOpts(){
-  const p=plat($("addPlat").value);const box=$("addOpts");box.innerHTML="";
+  const p=plat(addPid);const box=$("addOpts");box.innerHTML="";
   box.style.display=p.options?"flex":"none";
   if(p.options&&!p.options.find(o=>o.id===addOpt))addOpt=p.options[0].id;
   if(p.options)p.options.forEach(o=>{const b=document.createElement("button");b.textContent=(addOpt===o.id?"✓ ":"")+o.label;
-    b.className=addOpt===o.id?"on":"";b.onclick=()=>{addOpt=o.id;renderAddOpts();renderAddPreview();};box.appendChild(b);});
-  $("addAmtLabel").textContent=p.input==="fare"?"原始車資":"實收金額";
+    b.className=addOpt===o.id?"on":"";b.onclick=()=>{addOpt=o.id;renderAddOpts();renderAddPlat();renderAddPreview();};box.appendChild(b);});
 }
 function renderAddPreview(){
   const v=parseInt($("addAmt").value||"0",10);
-  const c=calc($("addPlat").value,addOpt,v);
+  const c=calc(addPid,addOpt,v);
   $("addNet").textContent=money(c.net);$("addFare").textContent=money(c.fare);
-  $("addComm").textContent=v?("-"+money(c.comm)):"-";
+  $("addComm").textContent="-"+money(c.comm);
+  $("addSave").classList.toggle("ready",!!v);
+  $("addTopSave").classList.toggle("ready",!!v);
+}
+function renderAddDateTime(){
+  const dv=$("addDate").value;
+  if(dv){const d=new Date(dv+"T12:00:00");$("addDateText").textContent=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";}
+  $("addTimeText").textContent=$("addTime").value||"";
 }
 $("fabAdd").onclick=()=>{
-  const sel=$("addPlat");
-  if(!sel.options.length)PLATFORMS.forEach(p=>{const o=document.createElement("option");o.value=p.id;
-    o.textContent=p.name+"（"+(p.options?p.options.map(x=>x.rate).join("/") : p.rate)+"・"+(p.input==="fare"?"輸入原始車資":"輸入實收")+"）";sel.appendChild(o);});
+  buildAddMenu();$("addPlatMenu").classList.remove("on");
   $("addDate").value=selDay;
   const n=new Date();$("addTime").value=pad(n.getHours())+":"+pad(n.getMinutes());
   $("addAmt").value="";$("addNote").value="";
-  renderAddOpts();renderAddPreview();
+  renderAddPlat();renderAddOpts();renderAddPreview();renderAddDateTime();
   $("addSheet").classList.add("on");
 };
-$("addPlat").onchange=()=>{renderAddOpts();renderAddPreview();};
+$("addPlatBtn").onclick=()=>$("addPlatMenu").classList.toggle("on");
 $("addAmt").oninput=renderAddPreview;
+$("addAmtClear").onclick=()=>{$("addAmt").value="";renderAddPreview();$("addAmt").focus();};
+$("addDate").onchange=renderAddDateTime;
+$("addTime").onchange=renderAddDateTime;
 $("addBack").onclick=()=>$("addSheet").classList.remove("on");
-$("addSave").onclick=()=>{
+function doAddSave(){
   const v=parseInt($("addAmt").value||"0",10);
   if(!v){toast("請輸入金額",true);return;}
-  const pid=$("addPlat").value;const c=calc(pid,addOpt,v);
+  const c=calc(addPid,addOpt,v);
   const dt=new Date($("addDate").value+"T"+($("addTime").value||"12:00")+":00");
-  DB.records.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),platform:pid,option:addOpt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:$("addDate").value,note:$("addNote").value.trim()});
+  DB.records.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),platform:addPid,option:addOpt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:$("addDate").value,note:$("addNote").value.trim()});
   save();selDay=$("addDate").value;
   $("addSheet").classList.remove("on");renderAll();toast("已儲存 "+money(c.net));
-};
+}
+$("addSave").onclick=doAddSave;
+$("addTopSave").onclick=doAddSave;
 /* analysis */
 const PERIODS=[["day","本日",0],["week","本週",6],["month","本月",29],["m3","三個月",89],["m6","六個月",179],["year","一年",364]];
 let period="month";
