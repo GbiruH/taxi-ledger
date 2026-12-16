@@ -23,10 +23,10 @@ button{font-family:inherit;cursor:pointer}
 .wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 8px}
 .dateline{display:flex;align-items:center;gap:12px;color:#c9ccd4;font-size:19px;font-weight:600;justify-content:center;margin:6px 0 14px}
 .dateline:before,.dateline:after{content:"";flex:1;height:1px;background:#333842}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-auto-rows:calc((100vh - 303px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/4);grid-auto-rows:calc((100dvh - 303px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/4)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-auto-rows:calc((100vh - 218px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/4);grid-auto-rows:calc((100dvh - 218px - env(safe-area-inset-top) - env(safe-area-inset-bottom))/4)}
 .tile{background:#1b1e24;border:1.5px solid #2c2c2e;border-radius:20px;padding:8px;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .tile:active{filter:brightness(1.35)}
-.tile .ic{width:62px;height:62px;margin:0 auto 10px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.28);color:#fff}
+.tile .ic{width:62px;height:62px;margin:0 auto 14px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.28);color:#fff}
 .tile .nm{font-size:21px;font-weight:700}
 .divider{display:flex;align-items:center;gap:12px;color:#a8adb8;font-size:17px;justify-content:center;margin:18px 0 10px}
 .divider:before,.divider:after{content:"";flex:1;height:1px;background:#333842}
@@ -211,14 +211,14 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 "use strict";
 const PLATFORMS=[
  {id:"uber",name:"Uber",short:"Uber",bg:"#000",fg:"#fff",frame:"#2c2c2e",color:"#555c68",input:"net",hint:"請輸入實收金額：",rate:"25%"},
- {id:"taiwan",name:"台灣大車隊",short:"55688",bg:"#0b3d91",fg:"#fff",frame:"#0b4da2",color:"#0b4da2",input:"fare",hint:"請輸入原始車資：",rate:"15%"},
- {id:"yoxi",name:"YOXI",short:"yoxi",bg:"#12263f",fg:"#fff",frame:"#0b4da2",color:"#2e6fb0",input:"fare",hint:"請輸入原始車資：",
+ {id:"taiwan",name:"台灣大車隊",short:"55688",bg:"#0b3d91",fg:"#fff",frame:"#2c2c2e",color:"#0b4da2",input:"fare",hint:"請輸入原始車資：",rate:"15%"},
+ {id:"yoxi",name:"YOXI",short:"yoxi",bg:"#12263f",fg:"#fff",frame:"#2c2c2e",color:"#2e6fb0",input:"fare",hint:"請輸入原始車資：",
   options:[{id:"card",label:"刷卡 12.5%",rate:"12.5%"},{id:"spot5",label:"據點 5元",rate:"10% + 5元"},{id:"spot20",label:"據點 20元",rate:"10% + 20元"},{id:"cash",label:"現金 10%",rate:"10%"}]},
- {id:"bolt",name:"Bolt",short:"Bolt",bg:"#0d2c1d",fg:"#3ddc68",frame:"#0d2c1d",color:"#1e9e52",input:"net",hint:"請輸入實收金額：",rate:"20%"},
+ {id:"bolt",name:"Bolt",short:"Bolt",bg:"#0d2c1d",fg:"#3ddc68",frame:"#2c2c2e",color:"#1e9e52",input:"net",hint:"請輸入實收金額：",rate:"20%"},
  {id:"line",name:"LINE TAXI",short:"T",bg:"#000",fg:"#fff",frame:"#2c2c2e",color:"#06c755",input:"net",hint:"請輸入實收金額：",rate:"19.5%"},
- {id:"haohuidu",name:"好會都",short:"M",bg:"#0b3d91",fg:"#ff5546",frame:"#0b4da2",color:"#d63a2f",input:"fare",hint:"請輸入原始車資：",
+ {id:"haohuidu",name:"好會都",short:"M",bg:"#0b3d91",fg:"#ff5546",frame:"#2c2c2e",color:"#d63a2f",input:"fare",hint:"請輸入原始車資：",
   options:[{id:"d125",label:"12.5%",rate:"12.5%"},{id:"d20",label:"20%",rate:"20%"},{id:"d25",label:"25%",rate:"25%"},{id:"fixed",label:"固定價",rate:"固定價"}]},
- {id:"tip",name:"小費",short:"$",bg:"#1e9e52",fg:"#fff",frame:"#0d2c1d",color:"#1e9e52",input:"net",hint:"請輸入小費金額：",rate:"0%"},
+ {id:"tip",name:"小費",short:"$",bg:"#1e9e52",fg:"#fff",frame:"#2c2c2e",color:"#1e9e52",input:"net",hint:"請輸入小費金額：",rate:"0%"},
  {id:"other",name:"其他",short:"…",bg:"#6b7280",fg:"#fff",frame:"#2c2c2e",color:"#6b7280",input:"net",hint:"請輸入金額：",rate:"0%"},
 ];
 const plat=id=>PLATFORMS.find(p=>p.id===id);
