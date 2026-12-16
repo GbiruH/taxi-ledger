@@ -1,12 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="96" fill="#181c22"/>
-<rect x="216" y="132" width="80" height="44" rx="14" fill="#f5c542"/>
-<rect x="150" y="180" width="212" height="90" rx="36" fill="#f5c542"/>
-<rect x="172" y="198" width="74" height="54" rx="14" fill="#1e2630"/>
-<rect x="266" y="198" width="74" height="54" rx="14" fill="#1e2630"/>
-<rect x="96" y="250" width="320" height="110" rx="36" fill="#f5c542"/>
-<circle cx="129" cy="309" r="17" fill="#fff0b4"/><circle cx="383" cy="309" r="17" fill="#fff0b4"/>
-<circle cx="150" cy="360" r="42" fill="#14161a" stroke="#c8cdd7" stroke-width="7"/>
-<circle cx="362" cy="360" r="42" fill="#14161a" stroke="#c8cdd7" stroke-width="7"/>
-<circle cx="150" cy="360" r="16" fill="#c8cdd7"/><circle cx="362" cy="360" r="16" fill="#c8cdd7"/>
+<rect x="8" y="8" width="496" height="496" rx="110" fill="#123466"/>
+<rect x="105" y="95" width="270" height="350" rx="28" fill="#fafaf8"/>
+<g fill="#56be46"><rect x="150" y="62" width="42" height="63" rx="14"/><rect x="225" y="62" width="42" height="63" rx="14"/><rect x="300" y="62" width="42" height="63" rx="14"/></g>
+<polygon points="175,210 205,150 285,150 315,210" fill="#123466"/>
+<rect x="150" y="205" width="180" height="95" rx="22" fill="#123466"/>
+<polygon points="205,200 222,165 238,165 238,200" fill="#d2e6f5"/>
+<polygon points="250,200 250,165 272,165 295,200" fill="#d2e6f5"/>
+<ellipse cx="176" cy="256" rx="14" ry="12" fill="#ffd75a"/><ellipse cx="306" cy="256" rx="14" ry="12" fill="#ffd75a"/>
+<g><circle cx="185" cy="302" r="24" fill="#1e1e23"/><circle cx="185" cy="302" r="10" fill="#c8c8cd"/><circle cx="298" cy="302" r="24" fill="#1e1e23"/><circle cx="298" cy="302" r="10" fill="#c8c8cd"/></g>
+<g fill="#123466"><rect x="140" y="350" width="160" height="14" rx="7"/><rect x="140" y="385" width="160" height="14" rx="7"/><rect x="140" y="420" width="110" height="14" rx="7"/></g>
+<circle cx="380" cy="400" r="80" fill="#f5b928" stroke="#123466" stroke-width="8"/>
+<text x="380" y="402" font-family="Arial,sans-serif" font-size="105" font-weight="bold" fill="#123466" text-anchor="middle" dominant-baseline="central">$</text>
+<g transform="rotate(35 425 300)" stroke="#123466" stroke-width="5">
+<rect x="407" y="205" width="36" height="150" fill="#fac83c"/>
+<rect x="407" y="205" width="36" height="23" fill="#4682dc"/>
+<polygon points="407,355 443,355 425,395" fill="#f5dcb4"/>
+<polygon points="418,378 432,378 425,395" fill="#28282d"/>
+</g>
 </svg>

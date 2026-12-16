@@ -1,6 +1,6 @@
 {
-  "name": "多元計程車帳本",
-  "short_name": "計程車帳本",
+  "name": "運轉手筆記",
+  "short_name": "運轉手筆記",
   "description": "多元計程車各平台收入記帳，資料只存在你的裝置",
   "lang": "zh-Hant",
   "start_url": ".",
