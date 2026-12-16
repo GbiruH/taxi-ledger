@@ -110,25 +110,26 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 
 /* 新增收入記錄頁 */
 #addSheet{bottom:calc(64px + env(safe-area-inset-bottom));padding-bottom:10px;overflow-y:auto}
-#addSheet .st{margin-bottom:14px}
-#addSheet .st .ttl{flex:1;text-align:center;font-size:26px}
+#addSheet>*{flex:0 0 auto}
+#addSheet .st{margin-bottom:10px}
+#addSheet .st .ttl{flex:1;text-align:center;font-size:24px}
 #addSheet .back{color:#fff;font-size:34px;line-height:1}
 #addTopSave{background:none;border:0;color:#8a8f9a;font-size:20px;font-weight:700;padding:4px 0 4px 8px}
 #addTopSave.ready{color:#2f9bff}
-.pvcard{background:#1b1e24;border-radius:22px;overflow:hidden;margin-bottom:12px}
-.pvhead{background:#35a7f5;color:#fff;display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:20px;font-weight:700}
-.pvhead .dollar{width:34px;height:34px;border-radius:50%;background:#fff;color:#35a7f5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.pvcard{background:#1b1e24;border-radius:20px;overflow:hidden;margin-bottom:10px}
+.pvhead{background:#35a7f5;color:#fff;display:flex;align-items:center;gap:9px;padding:8px 15px;font-size:18px;font-weight:700}
+.pvhead .dollar{width:30px;height:30px;border-radius:50%;background:#fff;color:#35a7f5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}
 .pvhead .pvn{font-weight:500;opacity:.92}
-.pvbody{padding:6px 18px 9px}
-.pvbody .kv{font-size:19px;padding:5px 0;color:#e8eaef}
+.pvbody{padding:4px 17px 6px}
+.pvbody .kv{font-size:17px;padding:3px 0;color:#e8eaef}
 .pvbody .kv+.kv{border-top:1px solid #2b2f38}
-.pvbody .kv b{font-size:24px;font-weight:800}
-.platwrap{position:relative;margin-bottom:12px}
-.platbtn{width:100%;display:flex;align-items:center;gap:12px;background:#1b1e24;border:1.5px solid #4a4f5a;border-radius:999px;padding:9px 12px 9px 14px;color:#fff;text-align:left}
-.platbtn .pic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.28);flex:none}
-.platbtn .pnm{font-size:21px;font-weight:700;white-space:nowrap}
-.platbtn .phint{color:#8a8f9a;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.platbtn .chev{margin-left:auto;width:42px;height:42px;border:2px solid #6b7280;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.pvbody .kv b{font-size:21px;font-weight:800}
+.platwrap{position:relative;margin-bottom:10px}
+.platbtn{width:100%;display:flex;align-items:center;gap:12px;background:#1b1e24;border:1.5px solid #4a4f5a;border-radius:999px;padding:7px 11px 7px 13px;color:#fff;text-align:left}
+.platbtn .pic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.28);flex:none}
+.platbtn .pnm{font-size:19px;font-weight:700;white-space:nowrap}
+.platbtn .phint{color:#8a8f9a;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.platbtn .chev{margin-left:auto;width:36px;height:36px;border:2px solid #6b7280;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .platbtn .chev svg{width:18px;height:18px;fill:none;stroke:#c9ccd4;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .platmenu{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#22252d;border:1px solid #3a3f4a;border-radius:18px;padding:8px;z-index:120;display:none;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 .platmenu.on{display:block}
@@ -137,27 +138,29 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .platmenu .pic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.28);flex:none}
 .platmenu .pnm{font-size:18px;font-weight:700}
 .platmenu .phint{color:#8a8f9a;font-size:14px}
-#addOpts{margin:0 0 12px}
-.fcard{background:#1b1e24;border-radius:22px;padding:11px 16px 13px;margin-bottom:12px}
-.fcard .fl{display:flex;align-items:center;gap:8px;color:#35a7f5;font-size:19px;font-weight:700;margin-bottom:9px}
-.fcard .fl svg{width:23px;height:23px;fill:none;stroke:#35a7f5;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#addOpts{margin:0 0 10px}
+#addOpts button{padding:8px 2px}
+.fcard{background:#1b1e24;border-radius:20px;padding:9px 15px 11px;margin-bottom:10px}
+.fcard .fl{display:flex;align-items:center;gap:7px;color:#35a7f5;font-size:17px;font-weight:700;margin-bottom:7px}
+.fcard .fl svg{width:20px;height:20px;fill:none;stroke:#35a7f5;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .fcard .fl .fill{fill:#35a7f5;stroke:none}
-.dtrow{display:flex;gap:12px}
-.dtwrap{position:relative;flex:1.55;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;color:#fff;font-size:19px;font-weight:600;overflow:hidden}
+.dtrow{display:flex;gap:10px}
+.dtwrap{position:relative;flex:1.7;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:44px;display:flex;align-items:center;gap:8px;padding:0 15px;color:#fff;font-size:17px;font-weight:600;overflow:hidden;white-space:nowrap}
+.dtwrap span{white-space:nowrap}
 .dtwrap.time{flex:1}
-.dtwrap svg{width:24px;height:24px;fill:none;stroke:#c9ccd4;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dtwrap svg{width:20px;height:20px;fill:none;stroke:#c9ccd4;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .dtwrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:none;color-scheme:dark}
-.amtrow{display:flex;align-items:center;gap:12px;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:56px;padding:0 18px 0 12px}
-.amtrow .dollar{width:42px;height:42px;border-radius:50%;background:#d7dae0;color:#3a3f4a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:none}
-.amtrow input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:21px}
+.amtrow{display:flex;align-items:center;gap:11px;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:48px;padding:0 16px 0 10px}
+.amtrow .dollar{width:36px;height:36px;border-radius:50%;background:#d7dae0;color:#3a3f4a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.amtrow input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:19px}
 .amtrow input::placeholder{color:#a8adb8}
 .amtrow .clr{background:none;border:0;color:#e8eaef;font-size:24px;padding:4px 2px;line-height:1}
-.noterow{display:flex;align-items:center;gap:12px;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:56px;padding:0 20px}
-.noterow svg{width:24px;height:24px;fill:#c9ccd4;flex:none}
-.noterow input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:19px}
+.noterow{display:flex;align-items:center;gap:11px;background:#262a32;border:1.5px solid #6b7280;border-radius:999px;height:48px;padding:0 18px}
+.noterow svg{width:21px;height:21px;fill:#c9ccd4;flex:none}
+.noterow input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:17px}
 .noterow input::placeholder{color:#a8adb8}
-#addSave{display:flex;align-items:center;justify-content:center;gap:10px;background:#14507e;color:#7d8a99;border-radius:20px;padding:16px;font-size:22px}
-#addSave svg{width:26px;height:26px;fill:currentColor}
+#addSave{display:flex;align-items:center;justify-content:center;gap:9px;background:#14507e;color:#7d8a99;border-radius:18px;padding:12px;font-size:20px}
+#addSave svg{width:23px;height:23px;fill:currentColor}
 #addSave.ready{background:#2f9bff;color:#fff}
 </style>
 </head>
