@@ -265,8 +265,18 @@ function workdayOf(date){
 const todayWorkday=()=>workdayOf(new Date());
 const WD=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
 function zodiac(d){
-  try{const y=+new Intl.DateTimeFormat("zh-Hant-u-ca-chinese",{year:"numeric"}).formatToParts(d).find(p=>p.type==="relatedYear").value;
-  return "鼠牛虎兔龍蛇馬羊猴雞狗豬"[(y-4)%12];}catch(e){return "";}
+  const Z="鼠牛虎兔龍蛇馬羊猴雞狗豬";
+  try{
+    const parts=new Intl.DateTimeFormat("zh-Hant-u-ca-chinese",{year:"numeric"}).formatToParts(d);
+    const rel=parts.find(p=>p.type==="relatedYear");
+    if(rel&&+rel.value)return Z[((+rel.value-4)%12+12)%12];
+    const yn=parts.find(p=>p.type==="yearName");
+    if(yn){const i="子丑寅卯辰巳午未申酉戌亥".indexOf(yn.value.slice(-1));if(i>=0)return Z[i];}
+  }catch(e){}
+  const CNY={2024:"2024-02-10",2025:"2025-01-29",2026:"2026-02-17",2027:"2027-02-06",2028:"2028-01-26",2029:"2029-02-13",2030:"2030-02-03",2031:"2031-01-23",2032:"2032-02-11",2033:"2033-01-31",2034:"2034-02-19",2035:"2035-02-08"};
+  let y=d.getFullYear();const c=CNY[y];
+  if(c&&d<new Date(c+"T00:00:00"))y--;
+  return Z[((y-4)%12+12)%12];
 }
 function renderDateLine(){const d=new Date();
   $("dateLine").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日 "+WD[d.getDay()]+" "+d.getFullYear()+" "+zodiac(d);}
