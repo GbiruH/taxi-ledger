@@ -307,7 +307,7 @@ function calc(pid,opt,input){
     case "uber":net=input;fare=Math.round(net/0.75);break;
     case "taiwan":fare=input;comm=pct(fare,.15);net=fare-comm;break;
     case "yoxi":fare=input;
-      if(opt==="card"){net=Math.ceil(Math.ceil(fare*.9)*.98);comm=fare-net;}
+      if(opt==="card"){net=Math.ceil(Math.floor(fare*.9)*.98);comm=fare-net;}
       else if(opt==="spot5"){comm=pct(fare,.10)+5;net=fare-comm;}
       else if(opt==="spot20"){comm=pct(fare,.10)+20;net=fare-comm;}
       else{comm=pct(fare,.10);net=fare-comm;}
