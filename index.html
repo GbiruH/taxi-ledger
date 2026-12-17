@@ -558,10 +558,10 @@ function doAddSave(){
   const c=calc(addPid,addOpt,v);
   const dt=new Date($("addDate").value+"T"+($("addTime").value||"12:00")+":00");
   if(editId){const r=DB.records.find(x=>x.id===editId);
-    if(r)Object.assign(r,{platform:addPid,option:addOpt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:$("addDate").value,note:$("addNote").value.trim()});
+    if(r)Object.assign(r,{platform:addPid,option:addOpt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:workdayOf(dt),note:$("addNote").value.trim()});
     editId=null;$("detailSheet").classList.remove("on");
   }else DB.records.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),platform:addPid,option:addOpt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:$("addDate").value,note:$("addNote").value.trim()});
-  save();selDay=$("addDate").value;
+  save();selDay=workdayOf(dt);
   $("addSheet").classList.remove("on");renderAll();toast("已儲存 "+money(c.net));
 }
 $("addSave").onclick=doAddSave;
