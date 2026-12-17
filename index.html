@@ -291,7 +291,7 @@ const PLATFORMS=[
  {id:"uber",name:"Uber",short:"Uber",bg:"#000",fg:"#fff",frame:"#2c2c2e",color:"#555c68",input:"net",hint:"請輸入實收金額：",rate:"25%"},
  {id:"taiwan",name:"台灣大車隊",short:"55688",bg:"#0b3d91",fg:"#fff",frame:"#2c2c2e",color:"#0b4da2",input:"fare",hint:"請輸入原始車資：",rate:"15%"},
  {id:"yoxi",name:"YOXI",short:"yoxi",bg:"#12263f",fg:"#fff",frame:"#2c2c2e",color:"#2e6fb0",input:"fare",hint:"請輸入原始車資：",
-  options:[{id:"card",label:"刷卡 12.5%",rate:"12.5%"},{id:"spot5",label:"據點 5元",rate:"10% + 5元"},{id:"spot20",label:"據點 20元",rate:"10% + 20元"},{id:"cash",label:"現金 10%",rate:"10%"}]},
+  options:[{id:"card",label:"刷卡 12%",rate:"12%"},{id:"spot5",label:"據點 5元",rate:"10% + 5元"},{id:"spot20",label:"據點 20元",rate:"10% + 20元"},{id:"cash",label:"現金 10%",rate:"10%"}]},
  {id:"bolt",name:"Bolt",short:"Bolt",bg:"#0d2c1d",fg:"#3ddc68",frame:"#2c2c2e",color:"#1e9e52",input:"net",hint:"請輸入實收金額：",rate:"20%"},
  {id:"line",name:"LINE TAXI",short:"T",bg:"#000",fg:"#fff",frame:"#2c2c2e",color:"#06c755",input:"net",hint:"請輸入實收金額：",rate:"19.5%"},
  {id:"haohuidu",name:"好會都",short:"M",bg:"#0b3d91",fg:"#ff5546",frame:"#2c2c2e",color:"#d63a2f",input:"fare",hint:"請輸入原始車資：",
@@ -307,7 +307,7 @@ function calc(pid,opt,input){
     case "uber":net=input;fare=Math.round(net/0.75);break;
     case "taiwan":fare=input;comm=pct(fare,.15);net=fare-comm;break;
     case "yoxi":fare=input;
-      if(opt==="card")comm=pct(fare,.125);
+      if(opt==="card")comm=pct(fare,.12);
       else if(opt==="spot5")comm=pct(fare,.10)+5;
       else if(opt==="spot20")comm=pct(fare,.10)+20;
       else comm=pct(fare,.10);
