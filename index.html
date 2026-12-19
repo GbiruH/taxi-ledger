@@ -98,6 +98,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .actions .save{background:#fff;color:#16181d}
 .actions .save:disabled{color:#9aa0ac}
 .actions .del{background:#3a2326;color:#ff5546}
+.actions .back{background:#e5483d;color:#fff;font-size:26px}
 .actions.two{grid-template-columns:1fr 1fr}
 .field{margin-bottom:12px}
 .field label{display:block;color:#a8adb8;font-size:15px;margin-bottom:6px}
@@ -231,9 +232,10 @@ h2.pt{font-size:24px;margin:6px 0 14px}
   <div class="couponrow" id="calcCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="calcCoupon" step="0.01" placeholder="0（沒券不用填）"></div>
   <div class="pad" id="pad"></div>
   <div class="actions" id="calcActions">
-    <button class="cancel" id="calcCancel">取消</button>
-    <button class="del" id="calcDelete" style="display:none">刪除</button>
     <button class="save" id="calcSave">儲存</button>
+    <button class="cancel" id="calcCancel">取消</button>
+    <button class="back" id="calcBack">←</button>
+    <button class="del" id="calcDelete" style="display:none">刪除</button>
   </div>
 </div>
 
@@ -400,7 +402,8 @@ function openCalc(pid,editId){
   $("calcIcon").style.fontSize=p.short.length>3?"15px":"22px";
   $("calcTitle").textContent=p.name;$("calcHint").textContent=p.hint;
   $("calcDelete").style.display=editId?"":"none";
-  $("calcActions").className="actions"+(editId?"":" two");
+  $("calcBack").style.display=editId?"none":"";
+  $("calcActions").className="actions";
   renderCalcOpts();renderCalc();
   $("calcSheet").classList.add("on");
 }
@@ -432,6 +435,7 @@ function buildPad(){
     padEl.appendChild(b);});
 }
 $("calcCoupon").oninput=()=>{calcState.coupon=parseFloat($("calcCoupon").value||"0")||0;renderCalc();};
+$("calcBack").onclick=()=>{let v=calcState.val;calcState.val=v.length>1?v.slice(0,-1):"0";renderCalc();};
 $("calcCancel").onclick=()=>$("calcSheet").classList.remove("on");
 $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   if(!confirm("確定刪除這筆紀錄？"))return;
