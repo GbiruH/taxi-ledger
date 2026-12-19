@@ -234,7 +234,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
   <div class="actions" id="calcActions">
     <button class="save" id="calcSave">儲存</button>
     <button class="cancel" id="calcCancel">取消</button>
-    <button class="back" id="calcBack">←</button>
+    <button class="back" id="calcBack">C</button>
     <button class="del" id="calcDelete" style="display:none">刪除</button>
   </div>
 </div>
@@ -424,7 +424,7 @@ function renderCalc(){
   $("calcSave").disabled=!v;
 }
 function buildPad(){
-  const padEl=$("pad");["7","8","9","4","5","6","1","2","3",".","0","←","C"].forEach(k=>{
+  const padEl=$("pad");["7","8","9","4","5","6","1","2","3",".","0","←"].forEach(k=>{
     const b=document.createElement("button");b.textContent=k;
     if(k==="C"){b.className="c";b.style.gridColumn="span 3";}if(k==="←")b.className="bk";
     b.onclick=()=>{let v=calcState.val;
@@ -435,7 +435,7 @@ function buildPad(){
     padEl.appendChild(b);});
 }
 $("calcCoupon").oninput=()=>{calcState.coupon=parseFloat($("calcCoupon").value||"0")||0;renderCalc();};
-$("calcBack").onclick=()=>{let v=calcState.val;calcState.val=v.length>1?v.slice(0,-1):"0";renderCalc();};
+$("calcBack").onclick=()=>{calcState.val="0";calcState.coupon=0;$("calcCoupon").value="";renderCalc();};
 $("calcCancel").onclick=()=>$("calcSheet").classList.remove("on");
 $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   if(!confirm("確定刪除這筆紀錄？"))return;
