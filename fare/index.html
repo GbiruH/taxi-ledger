@@ -35,7 +35,7 @@ input,select{width:100%;min-width:0;height:40px;background:#2c2c2e;border:1px so
 .detail{text-align:left;color:#d8d8dc;font-size:15px;line-height:1.75;margin-top:10px;white-space:pre-line}
 .note{color:#8e8e93;font-size:12.5px;line-height:1.6;margin-top:12px}
 .err{color:#ff6961;font-size:15px;margin-top:10px;display:none}
-.seg3{display:flex;background:#2c2c2e;border-radius:12px;padding:3px;margin-bottom:6px}.seg3 button{flex:1;border:0;background:transparent;color:#d8d8dc;padding:6px 2px;border-radius:9px;font-size:16px;line-height:1.25}.seg3 button small{display:block;font-size:11.5px;color:#9a9a9e}.seg3 button.on{background:#f5c518;color:#111;font-weight:600}.seg3 button.on small{color:#444}.sugg{display:none;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;margin-top:4px;overflow:hidden}.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #3a3a3c;color:#fff;font-size:16px;padding:9px 12px}.sugg button:last-child{border-bottom:0}.sugg small{display:block;color:#9a9a9e;font-size:12.5px;margin-top:2px}.swap{width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
+.seg3{display:flex;background:#2c2c2e;border-radius:12px;padding:3px;margin-bottom:6px}.seg3 button{flex:1;border:0;background:transparent;color:#d8d8dc;padding:6px 2px;border-radius:9px;font-size:16px;line-height:1.25}.seg3 button small{display:block;font-size:11.5px;color:#9a9a9e}.seg3 button.on{background:#f5c518;color:#111;font-weight:600}.seg3 button.on small{color:#444}.sugg{display:none;max-height:300px;overflow-y:scroll;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#8e8e93 #2c2c2e}.sugg::-webkit-scrollbar{width:8px}.sugg::-webkit-scrollbar-thumb{background:#8e8e93;border-radius:4px}.sugg::-webkit-scrollbar-track{background:#2c2c2e}background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;margin-top:4px;overflow:hidden}.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #3a3a3c;color:#fff;font-size:16px;padding:9px 12px}.sugg button:last-child{border-bottom:0}.sugg small{display:block;color:#9a9a9e;font-size:12.5px;margin-top:2px}.swap{width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
 </style>
 </head>
 <body>
@@ -88,7 +88,7 @@ input,select{width:100%;min-width:0;height:40px;background:#2c2c2e;border:1px so
 </div>
 
 
-<button class="go" id="goBtn" onclick="calc()">計算車資</button>
+<div style="display:flex;gap:10px"><button class="go" id="goBtn" onclick="calc()" style="flex:1">計算車資</button><button class="go" onclick="clearAll()" style="flex:1;background:#3a3a3c;color:#fff">清除</button></div>
 <div class="err" id="err"></div>
 
 <div class="card result" id="result">
@@ -109,6 +109,7 @@ document.querySelectorAll('#regionChips button').forEach(b=>b.onclick=()=>{regio
 document.querySelectorAll('#periodChips button').forEach(b=>b.onclick=()=>{period=b.dataset.p;document.querySelectorAll('#periodChips button').forEach(x=>x.classList.toggle('on',x===b));showRate();});
 $('rideDate').onchange=showRate;
 document.querySelectorAll('#trafficChips button').forEach(b=>b.onclick=()=>{traffic=parseFloat(b.dataset.t);document.querySelectorAll('#trafficChips button').forEach(x=>x.classList.toggle('on',x===b));});
+function clearAll(){['fromAddr','toAddr','toll'].forEach(id=>{const e=$(id);if(e)e.value='';});document.querySelectorAll('.sugg').forEach(b=>{b.style.display='none';b.innerHTML='';});const r=$('result');if(r)r.style.display='none';const er=$('err');if(er)er.style.display='none';}
 function swapAddr(){const a=$('fromAddr').value;$('fromAddr').value=$('toAddr').value;$('toAddr').value=a;}
 
 // 費率表：baseKm 起程公里, base 起程元, stepM 續程公尺, stepFee 續程元, delaySec 延滯每幾秒, delayFee, extra 每趟加收
@@ -178,7 +179,7 @@ function bindSuggest(inputId,boxId){
       const seen=new Set();all=all.filter(it=>{const k=it.display_name;if(seen.has(k))return false;seen.add(k);return true;});
       all.sort((x,y)=>rank(x.address||{})-rank(y.address||{}));
       box.innerHTML='';
-      all.slice(0,20).forEach(it=>{
+      const seen2=new Set();all=all.filter(it=>{const a=it.address||{};const k=(it.name||a.road||'')+'|'+[a.state||a.county,a.city||a.town,a.city_district||a.suburb].join(' ');if(seen2.has(k))return false;seen2.add(k);return true;});all.slice(0,20).forEach(it=>{
         const a=it.address||{};
         const main=it.name||a.road||q;
         const area=[a.state||a.county,a.city||a.town||a.village,a.city_district||a.suburb].filter(Boolean).join(' ');
