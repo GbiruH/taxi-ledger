@@ -13,20 +13,20 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#111;color:#f2f2f2;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 16px)}
-h1{font-size:22px;margin:14px 0 2px;font-weight:600}
-.sub{color:#9a9a9e;font-size:13px;margin-bottom:14px}
-.seg{display:flex;background:#1c1c1e;border-radius:12px;padding:3px;margin-bottom:12px}
-.seg button{flex:1;border:0;background:transparent;color:#9a9a9e;padding:10px;border-radius:9px;font-size:16px}
+h1{font-size:20px;margin:8px 0 1px;font-weight:600}
+.sub{color:#9a9a9e;font-size:12px;margin-bottom:8px}
+.seg{display:flex;background:#1c1c1e;border-radius:12px;padding:3px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:transparent;color:#9a9a9e;padding:8px;border-radius:9px;font-size:16px}
 .seg button.on{background:#f5c518;color:#111;font-weight:600}
-.card{background:#1c1c1e;border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;color:#9a9a9e;font-size:13px;margin:10px 0 5px}
+.card{background:#1c1c1e;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+label{display:block;color:#9a9a9e;font-size:12.5px;margin:7px 0 4px}
 label:first-child{margin-top:0}
-input,select{width:100%;background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;border-radius:10px;padding:12px;font-size:17px}
+input,select{width:100%;min-width:0;height:44px;background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;border-radius:10px;padding:9px 12px;font-size:16px;-webkit-appearance:none;appearance:none}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.chips button{border:1px solid #3a3a3c;background:#2c2c2e;color:#d8d8dc;padding:9px 14px;border-radius:999px;font-size:15px}
+.chips button{border:1px solid #3a3a3c;background:#2c2c2e;color:#d8d8dc;padding:7px 13px;border-radius:999px;font-size:15px}
 .chips button.on{background:#f5c518;color:#111;border-color:#f5c518;font-weight:600}
-.go{width:100%;border:0;background:#f5c518;color:#111;font-size:19px;font-weight:700;padding:15px;border-radius:14px;margin-top:4px}
+.go{width:100%;border:0;background:#f5c518;color:#111;font-size:18px;font-weight:700;padding:12px;border-radius:14px;margin-top:4px}
 .go:disabled{opacity:.5}
 .result{display:none;text-align:center}
 .fare{font-size:52px;font-weight:800;color:#f5c518;line-height:1.1}
@@ -34,7 +34,7 @@ input,select{width:100%;background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;b
 .detail{text-align:left;color:#d8d8dc;font-size:15px;line-height:1.75;margin-top:10px;white-space:pre-line}
 .note{color:#8e8e93;font-size:12.5px;line-height:1.6;margin-top:12px}
 .err{color:#ff6961;font-size:15px;margin-top:10px;display:none}
-.swap{width:100%;background:none;border:0;color:#f5c518;font-size:15px;padding:6px}
+.swap{width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
 </style>
 </head>
 <body>
@@ -69,7 +69,7 @@ input,select{width:100%;background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;b
   <button class="swap" onclick="swapAddr()">⇅ 上下車互換</button>
   <label>下車地址</label>
   <input id="toAddr" placeholder="例：台北市信義區市府路45號" autocomplete="off">
-  <div class="note">地址只寫到路／街／巷／弄也可以，會以該路段正中間為計算點；有門牌會比較準。</div>
+  <div class="note" style="margin-top:6px">地址只寫到路／街／巷／弄也可以，會以該路段正中間為計算點；有門牌會比較準。</div>
 </div>
 
 <div class="card" id="manualCard" style="display:none">
