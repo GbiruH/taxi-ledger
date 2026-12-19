@@ -228,7 +228,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
     </div>
   </div>
   <div class="opts" id="calcOpts"></div>
-  <div class="couponrow" id="calcCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="calcCoupon" placeholder="0（沒券不用填）"></div>
+  <div class="couponrow" id="calcCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="calcCoupon" step="0.01" placeholder="0（沒券不用填）"></div>
   <div class="pad" id="pad"></div>
   <div class="actions" id="calcActions">
     <button class="cancel" id="calcCancel">取消</button>
@@ -274,8 +274,8 @@ h2.pt{font-size:24px;margin:6px 0 14px}
   </div>
   <div class="fcard">
     <div class="fl"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>車資金額</span></div>
-    <div class="amtrow"><span class="dollar">$</span><input type="number" inputmode="numeric" id="addAmt" placeholder="請輸入實收金額…"><button class="clr" id="addAmtClear">✕</button></div>
-    <div class="couponrow" id="addCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="addCoupon" placeholder="0（沒券不用填）"></div>
+    <div class="amtrow"><span class="dollar">$</span><input type="number" inputmode="numeric" id="addAmt" step="0.01" placeholder="請輸入實收金額…"><button class="clr" id="addAmtClear">✕</button></div>
+    <div class="couponrow" id="addCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="addCoupon" step="0.01" placeholder="0（沒券不用填）"></div>
   </div>
   <div class="fcard">
     <div class="fl"><svg class="fill" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5" fill="#1b1e24"/></svg><span>備註（選填）</span></div>
@@ -306,27 +306,28 @@ const PLATFORMS=[
  {id:"other",name:"其他",short:"…",bg:"#6b7280",fg:"#fff",frame:"#2c2c2e",color:"#6b7280",input:"net",hint:"請輸入金額：",rate:"0%"},
 ];
 const plat=id=>PLATFORMS.find(p=>p.id===id);
-function calc(pid,opt,input,coupon){coupon=Math.max(0,Math.round(+coupon||0));
-  input=Math.max(0,Math.round(+input||0));let fare,net,comm;
-  const pct=(f,r)=>Math.ceil(f*r);
+const r2=n=>Math.round(n*100)/100;
+function calc(pid,opt,input,coupon){coupon=Math.max(0,r2(+coupon||0));
+  input=Math.max(0,r2(+input||0));let fare,net,comm;
+  const pct=(f,r)=>Math.ceil(f*r*100)/100;
   switch(pid){
-    case "uber":net=input;fare=Math.round(net/0.75);break;
-    case "taiwan":fare=input;comm=pct(fare,.15);net=fare-comm;break;
+    case "uber":net=input;fare=r2(net/0.75);break;
+    case "taiwan":fare=input;comm=pct(fare,.15);net=r2(fare-comm);break;
     case "yoxi":fare=input;
-      if(opt==="card"){net=fare-Math.ceil(fare*.1)-Math.round(Math.max(0,fare-coupon)*.02);comm=fare-net;}
-      else if(opt==="spot5"){comm=pct(fare,.10)+5;net=fare-comm;}
-      else if(opt==="spot20"){comm=pct(fare,.10)+20;net=fare-comm;}
-      else{comm=pct(fare,.10);net=fare-comm;}
+      if(opt==="card"){net=r2(fare-Math.ceil(fare*.1*100)/100-Math.round(Math.max(0,fare-coupon)*.02*100)/100);comm=r2(fare-net);}
+      else if(opt==="spot5"){comm=r2(pct(fare,.10)+5);net=r2(fare-comm);}
+      else if(opt==="spot20"){comm=r2(pct(fare,.10)+20);net=r2(fare-comm);}
+      else{comm=pct(fare,.10);net=r2(fare-comm);}
       break;
-    case "bolt":net=input;fare=Math.round(net/0.8);break;
-    case "line":net=input;fare=Math.round(net/0.805);break;
+    case "bolt":net=input;fare=r2(net/0.8);break;
+    case "line":net=input;fare=r2(net/0.805);break;
     case "haohuidu":fare=input;
       if(opt==="fixed"){net=fare;comm=0;}
-      else{const r=opt==="d125"?.125:opt==="d25"?.25:.20;comm=pct(fare,r);net=fare-comm;}
+      else{const r=opt==="d125"?.125:opt==="d25"?.25:.20;comm=pct(fare,r);net=r2(fare-comm);}
       break;
     default:net=input;fare=input;
   }
-  if(comm===undefined)comm=fare-net;
+  if(comm===undefined)comm=r2(fare-net);
   return{fare,net,comm};
 }
 function rateLabel(pid,opt){const p=plat(pid);if(p.options){const o=p.options.find(o=>o.id===opt);return o?o.rate:"";}return p.rate;}
@@ -336,7 +337,7 @@ let DB={records:[],settings:{night:true,cutoff:12,wdays:[0,1,2,3,4,5,6]}};
 try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.records))DB=d;}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("儲存失敗，空間可能不足",true);}};
 const $=id=>document.getElementById(id);
-const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const money=n=>{const v=Math.round(n*100)/100;return "$"+v.toLocaleString("en-US",{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});};
 let toastT;function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="show"+(err?" err":"");clearTimeout(toastT);toastT=setTimeout(()=>t.className="",1800);}
 /* dates */
 const pad=n=>String(n).padStart(2,"0");
@@ -411,8 +412,8 @@ function renderCalcOpts(){
     b.className=calcState.opt===o.id?"on":"";b.onclick=()=>{calcState.opt=o.id;renderCalcOpts();renderCalc();};box.appendChild(b);});
 }
 function renderCalc(){
-  const v=parseInt(calcState.val||"0",10);
-  $("calcBig").textContent=v.toLocaleString("en-US");
+  const v=parseFloat(calcState.val||"0")||0;
+  $("calcBig").textContent=calcState.val;
   $("calcCouponRow").className="couponrow"+((calcState.pid==="yoxi"&&calcState.opt==="card")?" on":"");
   const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
   $("calcNet").textContent=money(c.net);$("calcFare").textContent=money(c.fare);
@@ -420,23 +421,24 @@ function renderCalc(){
   $("calcSave").disabled=!v;
 }
 function buildPad(){
-  const padEl=$("pad");["7","8","9","4","5","6","1","2","3","C","0","←"].forEach(k=>{
+  const padEl=$("pad");["7","8","9","4","5","6","1","2","3",".","0","←","C"].forEach(k=>{
     const b=document.createElement("button");b.textContent=k;
-    if(k==="C")b.className="c";if(k==="←")b.className="bk";
+    if(k==="C"){b.className="c";b.style.gridColumn="span 3";}if(k==="←")b.className="bk";
     b.onclick=()=>{let v=calcState.val;
       if(k==="C")v="0";else if(k==="←")v=v.length>1?v.slice(0,-1):"0";
-      else v=(v==="0"?k:v+k).slice(0,7);
+      else if(k==="."){if(!v.includes("."))v=v+".";}
+      else{const dec=v.split(".")[1];if(dec===undefined||dec.length<2)v=(v==="0"?k:v+k).slice(0,9);}
       calcState.val=v;renderCalc();};
     padEl.appendChild(b);});
 }
-$("calcCoupon").oninput=()=>{calcState.coupon=parseInt($("calcCoupon").value||"0",10)||0;renderCalc();};
+$("calcCoupon").oninput=()=>{calcState.coupon=parseFloat($("calcCoupon").value||"0")||0;renderCalc();};
 $("calcCancel").onclick=()=>$("calcSheet").classList.remove("on");
 $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   if(!confirm("確定刪除這筆紀錄？"))return;
   DB.records=DB.records.filter(r=>r.id!==calcState.editId);save();
   $("calcSheet").classList.remove("on");$("detailSheet").classList.remove("on");renderAll();toast("已刪除");};
 $("calcSave").onclick=()=>{
-  const v=parseInt(calcState.val||"0",10);if(!v)return;
+  const v=parseFloat(calcState.val||"0")||0;if(!v)return;
   const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
   if(calcState.editId){const r=DB.records.find(r=>r.id===calcState.editId);
     Object.assign(r,{option:calcState.opt,input:v,coupon:calcState.coupon||0,fare:c.fare,net:c.net,comm:c.comm});
@@ -535,9 +537,9 @@ function renderAddOpts(){
     b.className=addOpt===o.id?"on":"";b.onclick=()=>{addOpt=o.id;renderAddOpts();renderAddPlat();renderAddPreview();};box.appendChild(b);});
 }
 function renderAddPreview(){
-  const v=parseInt($("addAmt").value||"0",10);
+  const v=parseFloat($("addAmt").value||"0")||0;
   $("addCouponRow").className="couponrow"+((addPid==="yoxi"&&addOpt==="card")?" on":"");
-  const c=calc(addPid,addOpt,v,parseInt($("addCoupon").value||"0",10)||0);
+  const c=calc(addPid,addOpt,v,parseFloat($("addCoupon").value||"0")||0);
   $("addNet").textContent=money(c.net);$("addFare").textContent=money(c.fare);
   $("addComm").textContent="-"+money(c.comm);
   $("addSave").classList.toggle("ready",!!v);
@@ -565,9 +567,9 @@ $("addDate").onchange=renderAddDateTime;
 $("addTime").onchange=renderAddDateTime;
 $("addBack").onclick=()=>$("addSheet").classList.remove("on");
 function doAddSave(){
-  const v=parseInt($("addAmt").value||"0",10);
+  const v=parseFloat($("addAmt").value||"0")||0;
   if(!v){toast("請輸入金額",true);return;}
-  const cp=parseInt($("addCoupon").value||"0",10)||0;const c=calc(addPid,addOpt,v,cp);
+  const cp=parseFloat($("addCoupon").value||"0")||0;const c=calc(addPid,addOpt,v,cp);
   const dt=new Date($("addDate").value+"T"+($("addTime").value||"12:00")+":00");
   if(editId){const r=DB.records.find(x=>x.id===editId);
     if(r)Object.assign(r,{platform:addPid,option:addOpt,input:v,coupon:cp,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:workdayOf(dt),note:$("addNote").value.trim()});
