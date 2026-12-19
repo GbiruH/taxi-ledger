@@ -88,6 +88,9 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .couponrow.on{display:flex}
 .couponrow span{color:#a8adb8;font-size:15px;flex:none}
 .couponrow input{flex:1;min-width:0;background:#262a32;border:0;border-radius:10px;color:#fff;font-size:17px;padding:8px 10px;outline:0}
+.couponrow .cval{flex:1;background:#262a32;border-radius:10px;color:#fff;font-size:17px;padding:8px 10px;min-height:20px}
+.couponrow.active{border-color:#2f9bff}
+.display.active{outline:1.5px solid #2f9bff}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;flex:1;min-height:0}
 .pad button{background:#33363f;color:#fff;border:0;border-radius:16px;font-size:30px;font-weight:400;min-height:0}
 .pad button:active{filter:brightness(1.4)}
@@ -229,7 +232,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
     </div>
   </div>
   <div class="opts" id="calcOpts"></div>
-  <div class="couponrow" id="calcCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="calcCoupon" step="0.01" placeholder="0（沒券不用填）"></div>
+  <div class="couponrow" id="calcCouponRow"><span>優惠券、點數</span><div class="cval" id="calcCouponVal">0</div></div>
   <div class="pad" id="pad"></div>
   <div class="actions" id="calcActions">
     <button class="save" id="calcSave">儲存</button>
@@ -277,7 +280,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
   <div class="fcard">
     <div class="fl"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>車資金額</span></div>
     <div class="amtrow"><span class="dollar">$</span><input type="number" inputmode="numeric" id="addAmt" step="0.01" placeholder="請輸入實收金額…"><button class="clr" id="addAmtClear">✕</button></div>
-    <div class="couponrow" id="addCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="addCoupon" step="0.01" placeholder="0（沒券不用填）"></div>
+    <div class="couponrow" id="addCouponRow"><span>優惠券、點數</span><input type="number" inputmode="numeric" id="addCoupon" step="0.01" placeholder="0（沒券不用填）"></div>
   </div>
   <div class="fcard">
     <div class="fl"><svg class="fill" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5" fill="#1b1e24"/></svg><span>備註（選填）</span></div>
@@ -396,8 +399,7 @@ let calcState=null;
 function openCalc(pid,editId){
   const p=plat(pid);
   const rec=editId?DB.records.find(r=>r.id===editId):null;
-  calcState={pid,opt:rec?rec.option:(p.options?p.options[0].id:null),val:rec?String(rec.input):"0",coupon:rec?(rec.coupon||0):0,editId:editId||null};
-  $("calcCoupon").value=calcState.coupon||"";
+  calcState={pid,opt:rec?rec.option:(p.options?p.options[0].id:null),val:rec?String(rec.input):"0",coupon:rec?(rec.coupon||0):0,cval:rec&&rec.coupon?String(rec.coupon):"0",target:"amt",editId:editId||null};
   $("calcIcon").textContent=p.short;$("calcIcon").style.background=p.bg;$("calcIcon").style.color=p.fg;
   $("calcIcon").style.fontSize=p.short.length>3?"15px":"22px";
   $("calcTitle").textContent=p.name;$("calcHint").textContent=p.hint;
@@ -417,7 +419,9 @@ function renderCalcOpts(){
 function renderCalc(){
   const v=parseFloat(calcState.val||"0")||0;
   $("calcBig").textContent=calcState.val;
-  $("calcCouponRow").className="couponrow"+((calcState.pid==="yoxi"&&calcState.opt==="card")?" on":"");
+  $("calcCouponRow").className="couponrow"+((calcState.pid==="yoxi"&&calcState.opt==="card")?" on":"")+(calcState.target==="coupon"?" active":"");
+  $("calcCouponVal").textContent=calcState.cval;
+  document.querySelector("#calcSheet .display").classList.toggle("active",calcState.target==="amt");
   const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
   $("calcNet").textContent=money(c.net);$("calcFare").textContent=money(c.fare);
   $("calcComm").textContent=v?("-"+money(c.comm)):"-";
@@ -427,15 +431,17 @@ function buildPad(){
   const padEl=$("pad");["7","8","9","4","5","6","1","2","3",".","0","←"].forEach(k=>{
     const b=document.createElement("button");b.textContent=k;
     if(k==="C"){b.className="c";b.style.gridColumn="span 3";}if(k==="←")b.className="bk";
-    b.onclick=()=>{let v=calcState.val;
-      if(k==="C")v="0";else if(k==="←")v=v.length>1?v.slice(0,-1):"0";
+    b.onclick=()=>{let v=calcState.target==="coupon"?calcState.cval:calcState.val;
+      if(k==="←")v=v.length>1?v.slice(0,-1):"0";
       else if(k==="."){if(!v.includes("."))v=v+".";}
       else{const dec=v.split(".")[1];if(dec===undefined||dec.length<2)v=(v==="0"?k:v+k).slice(0,9);}
-      calcState.val=v;renderCalc();};
+      if(calcState.target==="coupon"){calcState.cval=v;calcState.coupon=parseFloat(v)||0;}else calcState.val=v;
+      renderCalc();};
     padEl.appendChild(b);});
 }
-$("calcCoupon").oninput=()=>{calcState.coupon=parseFloat($("calcCoupon").value||"0")||0;renderCalc();};
-$("calcBack").onclick=()=>{calcState.val="0";calcState.coupon=0;$("calcCoupon").value="";renderCalc();};
+$("calcCouponRow").onclick=()=>{calcState.target="coupon";renderCalc();};
+document.querySelector("#calcSheet .display").onclick=()=>{calcState.target="amt";renderCalc();};
+$("calcBack").onclick=()=>{calcState.val="0";calcState.coupon=0;calcState.cval="0";calcState.target="amt";renderCalc();};
 $("calcCancel").onclick=()=>$("calcSheet").classList.remove("on");
 $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   if(!confirm("確定刪除這筆紀錄？"))return;
@@ -468,7 +474,7 @@ function openDetail(id){
      <div class="kv"><span>實收</span><span class="green">${money(r.net)}</span></div>
      <div class="kv"><span>平台抽成</span><span class="red">-${money(r.comm)}</span></div>
      <div class="kv"><span>抽成方式</span><span>${rateLabel(r.platform,r.option)}</span></div>
-     ${r.coupon?`<div class="kv"><span>優惠券</span><span>${money(r.coupon)}</span></div>`:""}
+     ${r.coupon?`<div class="kv"><span>優惠券、點數</span><span>${money(r.coupon)}</span></div>`:""}
      ${r.note?`<div class="kv"><span>備註</span><span>${r.note.replace(/</g,"&lt;")}</span></div>`:""}
    </div>`;
   $("detailSheet").classList.add("on");
