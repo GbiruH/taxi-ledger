@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#111;color:#f2f2f2;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 16px)}
-h1{font-size:20px;margin:8px 0 1px;font-weight:600}
+h1{font-size:21px;margin:8px 0 10px;font-weight:700;text-align:center}
 .sub{color:#9a9a9e;font-size:12px;margin-bottom:8px}
 .seg{display:flex;background:#1c1c1e;border-radius:12px;padding:3px;margin-bottom:8px}
 .seg button{flex:1;border:0;background:transparent;color:#9a9a9e;padding:8px;border-radius:9px;font-size:16px}
@@ -34,41 +34,45 @@ input,select{width:100%;min-width:0;height:44px;background:#2c2c2e;border:1px so
 .detail{text-align:left;color:#d8d8dc;font-size:15px;line-height:1.75;margin-top:10px;white-space:pre-line}
 .note{color:#8e8e93;font-size:12.5px;line-height:1.6;margin-top:12px}
 .err{color:#ff6961;font-size:15px;margin-top:10px;display:none}
-.swap{width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
+.seg3{display:flex;background:#2c2c2e;border-radius:12px;padding:3px;margin-bottom:8px}.seg3 button{flex:1;border:0;background:transparent;color:#d8d8dc;padding:9px 2px;border-radius:9px;font-size:16px;line-height:1.25}.seg3 button small{display:block;font-size:11.5px;color:#9a9a9e}.seg3 button.on{background:#f5c518;color:#111;font-weight:600}.seg3 button.on small{color:#444}.swap{width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
 </style>
 </head>
 <body>
 <h1>計程車車資預估</h1>
-<div class="sub">北北基宜桃・跳表計程車預估，實際以計費器為準</div>
-
-<div class="seg">
-  <button id="tabAddr" class="on" onclick="setMode('addr')">地址計算</button>
-  <button id="tabManual" onclick="setMode('manual')">里程時間</button>
+<div class="row">
+  <div><label>搭車日期（決定費率版本）</label><input type="date" id="rideDate"></div>
+  <div><label>國道通行費（元）</label><input id="toll" type="number" inputmode="numeric" min="0" placeholder="地址模式自動估"></div>
 </div>
-
+<div class="sub" style="margin-top:8px">北北基・桃園・宜蘭跳表預估，實際以計費器為準。</div>
+<div class="seg">
+  <button id="tabAddr" class="on" onclick="setMode('addr')">地址估算</button>
+  <button id="tabManual" onclick="setMode('manual')">里程＋時間</button>
+</div>
 <div class="card">
-  <label>搭車日期（北北基新費率自動切換）</label>
-  <input type="date" id="rideDate">
-  <label>費率地區（上車地）</label>
-  <div class="chips" id="regionChips">
+  <label>費率地區（以上車地點為準）</label>
+  <div class="seg3" id="regionChips">
     <button data-r="bbj" class="on">北北基</button>
     <button data-r="taoyuan">桃園</button>
     <button data-r="yilan">宜蘭</button>
   </div>
-  <label>時段</label>
-  <div class="chips" id="periodChips">
-    <button data-p="night" class="on">夜間 23–06</button>
-    <button data-p="spring">春節加成</button>
-    <button data-p="day">日間</button>
+  <div class="seg3" id="periodChips" style="margin-bottom:2px">
+    <button data-p="night" class="on">夜間<small>23:00–06:00</small></button>
+    <button data-p="spring">春節加成<small id="springSub">每趟加 30 元</small></button>
+    <button data-p="day">日間<small>06:00–23:00</small></button>
   </div>
 </div>
-
 <div class="card" id="addrCard">
   <label>上車地址</label>
   <input id="fromAddr" placeholder="例：新北市永和區中正路" autocomplete="off">
   <button class="swap" onclick="swapAddr()">⇅ 上下車互換</button>
   <label>下車地址</label>
   <input id="toAddr" placeholder="例：台北市信義區市府路45號" autocomplete="off">
+  <label>路況（影響行駛時間估計）</label>
+  <div class="seg3" id="trafficChips" style="margin-bottom:2px">
+    <button data-t="0.85">順暢<small>深夜、快速道路</small></button>
+    <button data-t="1" class="on">一般<small>平常市區</small></button>
+    <button data-t="1.35">尖峰<small>塞車時段</small></button>
+  </div>
   <div class="note" style="margin-top:6px">地址只寫到路／街／巷／弄也可以，會以該路段正中間為計算點；有門牌會比較準。</div>
 </div>
 
@@ -82,10 +86,6 @@ input,select{width:100%;min-width:0;height:44px;background:#2c2c2e;border:1px so
   <div class="note">延滯就是塞車、等紅燈時速 5 公里以下的時間，會另外跳表。不填的話程式用平均速度估。</div>
 </div>
 
-<div class="card">
-  <label>國道通行費（元，選填）</label>
-  <input id="toll" type="number" inputmode="numeric" min="0" placeholder="沒走國道就不用填">
-</div>
 
 <button class="go" id="goBtn" onclick="calc()">計算車資</button>
 <div class="err" id="err"></div>
@@ -99,7 +99,7 @@ input,select{width:100%;min-width:0;height:44px;background:#2c2c2e;border:1px so
 <div class="note" id="rateNote"></div>
 
 <script>
-let mode='addr', region='bbj', period='night';
+let mode='addr', region='bbj', period='night', traffic=1;
 const $=id=>document.getElementById(id);
 $('rideDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
 
@@ -107,6 +107,7 @@ function setMode(m){mode=m;$('tabAddr').classList.toggle('on',m==='addr');$('tab
 document.querySelectorAll('#regionChips button').forEach(b=>b.onclick=()=>{region=b.dataset.r;document.querySelectorAll('#regionChips button').forEach(x=>x.classList.toggle('on',x===b));showRate();});
 document.querySelectorAll('#periodChips button').forEach(b=>b.onclick=()=>{period=b.dataset.p;document.querySelectorAll('#periodChips button').forEach(x=>x.classList.toggle('on',x===b));showRate();});
 $('rideDate').onchange=showRate;
+document.querySelectorAll('#trafficChips button').forEach(b=>b.onclick=()=>{traffic=parseFloat(b.dataset.t);document.querySelectorAll('#trafficChips button').forEach(x=>x.classList.toggle('on',x===b));});
 function swapAddr(){const a=$('fromAddr').value;$('fromAddr').value=$('toAddr').value;$('toAddr').value=a;}
 
 // 費率表：baseKm 起程公里, base 起程元, stepM 續程公尺, stepFee 續程元, delaySec 延滯每幾秒, delayFee, extra 每趟加收
@@ -129,7 +130,7 @@ function rate(){
   if(period==='night')return{name:'宜蘭',baseKm:1.25,base:120,stepM:200,stepFee:5,delaySec:100,delayFee:5,extra:0,desc:'夜間：起程 1.25 公里 120 元，續程每 200 公尺 5 元，延滯每 100 秒 5 元'};
   return{name:'宜蘭',baseKm:1.5,base:120,stepM:250,stepFee:5,delaySec:120,delayFee:5,extra:0,desc:'日間：起程 1.5 公里 120 元，續程每 250 公尺 5 元，延滯每 120 秒 5 元'};
 }
-function showRate(){$('rateNote').textContent='目前費率（'+rate().name+'）：'+rate().desc+'。預估僅供參考，實際以車上計費器與上車時間為準。';}
+function showRate(){const r0=rate();$('springSub').textContent=region==='bbj'?('每趟加 '+($('rideDate').value>='2027-02-01'?50:30)+' 元'):region==='taoyuan'?'每趟加 50 元':'起跳 150 元';$('rateNote').textContent='目前費率（'+rate().name+'）：'+rate().desc+'。預估僅供參考，實際以車上計費器與上車時間為準。';}
 showRate();
 
 function fareCalc(km,totalMins,delayOverride){
@@ -195,7 +196,7 @@ async function calc(){
       const rt=await route(a,b);
       if(rt.tollKm>0.3){$('toll').value=Math.round(rt.tollKm*1.2);}
       else{$('toll').value='';}
-      out=fareCalc(rt.km,rt.mins,null);
+      out=fareCalc(rt.km,rt.mins*traffic,null);
       if(rt.tollKm>0.3)out.lines+='\n（路線含國道約 '+rt.tollKm.toFixed(1)+' 公里，通行費自動估算，實際以 eTag 為準）';
       head=`上車點：${a.name.split(',').slice(0,3).join(' ')}\n下車點：${b.name.split(',').slice(0,3).join(' ')}\n`;
     }
