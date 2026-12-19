@@ -185,6 +185,7 @@ function bindSuggest(inputId,boxId){
     timer=setTimeout(async()=>{try{const items=await search(q);if(my!==seq)return;pending={items,q};if(document.activeElement!==inp)show(items,q);}catch(e){}},300);
   });
   inp.addEventListener('blur',()=>{if(pending)show(pending.items,pending.q);});
+  inp.addEventListener('focus',()=>{document.querySelectorAll('.sugg').forEach(b=>{if(b!==box){b.style.display='none';b.innerHTML='';}});});
 }
 bindSuggest('fromAddr','fromSugg');bindSuggest('toAddr','toSugg');
 function addrVariants(q){
