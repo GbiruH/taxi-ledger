@@ -47,6 +47,8 @@ input,select{width:100%;min-width:0;height:44px;background:#2c2c2e;border:1px so
 </div>
 
 <div class="card">
+  <label>搭車日期（北北基新費率自動切換）</label>
+  <input type="date" id="rideDate">
   <label>費率地區（上車地）</label>
   <div class="chips" id="regionChips">
     <button data-r="bbj" class="on">北北基</button>
@@ -55,12 +57,10 @@ input,select{width:100%;min-width:0;height:44px;background:#2c2c2e;border:1px so
   </div>
   <label>時段</label>
   <div class="chips" id="periodChips">
-    <button data-p="day" class="on">日間</button>
-    <button data-p="night">夜間 23–06</button>
+    <button data-p="night" class="on">夜間 23–06</button>
     <button data-p="spring">春節加成</button>
+    <button data-p="day">日間</button>
   </div>
-  <label>搭車日期（北北基新費率自動切換）</label>
-  <input type="date" id="rideDate">
 </div>
 
 <div class="card" id="addrCard">
@@ -99,7 +99,7 @@ input,select{width:100%;min-width:0;height:44px;background:#2c2c2e;border:1px so
 <div class="note" id="rateNote"></div>
 
 <script>
-let mode='addr', region='bbj', period='day';
+let mode='addr', region='bbj', period='night';
 const $=id=>document.getElementById(id);
 $('rideDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
 
@@ -164,12 +164,17 @@ async function geocode(q){
   return{lat:parseFloat(j[0].lat),lon:parseFloat(j[0].lon),name:j[0].display_name};
 }
 async function route(a,b){
-  const url=`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`;
+  const url=`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&steps=true`;
   const res=await fetch(url);
   if(!res.ok)throw new Error('路線計算失敗，請稍後再試');
   const j=await res.json();
   if(j.code!=='Ok'||!j.routes.length)throw new Error('這兩個地址之間算不出開車路線');
-  return{km:j.routes[0].distance/1000,mins:j.routes[0].duration/60};
+  let tollKm=0;
+  (j.routes[0].legs||[]).forEach(leg=>(leg.steps||[]).forEach(st=>{
+    const tag=((st.name||'')+' '+(st.ref||''));
+    if(/國道|高速公路/.test(tag))tollKm+=st.distance/1000;
+  }));
+  return{km:j.routes[0].distance/1000,mins:j.routes[0].duration/60,tollKm};
 }
 
 async function calc(){
@@ -188,7 +193,10 @@ async function calc(){
       if(!fa||!ta)throw new Error('上下車地址都要填');
       const a=await geocode(fa),b=await geocode(ta);
       const rt=await route(a,b);
+      if(rt.tollKm>0.3){$('toll').value=Math.round(rt.tollKm*1.2);}
+      else{$('toll').value='';}
       out=fareCalc(rt.km,rt.mins,null);
+      if(rt.tollKm>0.3)out.lines+='\n（路線含國道約 '+rt.tollKm.toFixed(1)+' 公里，通行費自動估算，實際以 eTag 為準）';
       head=`上車點：${a.name.split(',').slice(0,3).join(' ')}\n下車點：${b.name.split(',').slice(0,3).join(' ')}\n`;
     }
     $('fareNum').textContent=out.total;
