@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>計程車車資預估</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="車資預估">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#111;color:#f2f2f2;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 16px)}
+h1{font-size:22px;margin:14px 0 2px;font-weight:600}
+.sub{color:#9a9a9e;font-size:13px;margin-bottom:14px}
+.seg{display:flex;background:#1c1c1e;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;color:#9a9a9e;padding:10px;border-radius:9px;font-size:16px}
+.seg button.on{background:#f5c518;color:#111;font-weight:600}
+.card{background:#1c1c1e;border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;color:#9a9a9e;font-size:13px;margin:10px 0 5px}
+label:first-child{margin-top:0}
+input,select{width:100%;background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;border-radius:10px;padding:12px;font-size:17px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chips button{border:1px solid #3a3a3c;background:#2c2c2e;color:#d8d8dc;padding:9px 14px;border-radius:999px;font-size:15px}
+.chips button.on{background:#f5c518;color:#111;border-color:#f5c518;font-weight:600}
+.go{width:100%;border:0;background:#f5c518;color:#111;font-size:19px;font-weight:700;padding:15px;border-radius:14px;margin-top:4px}
+.go:disabled{opacity:.5}
+.result{display:none;text-align:center}
+.fare{font-size:52px;font-weight:800;color:#f5c518;line-height:1.1}
+.fare small{font-size:20px}
+.detail{text-align:left;color:#d8d8dc;font-size:15px;line-height:1.75;margin-top:10px;white-space:pre-line}
+.note{color:#8e8e93;font-size:12.5px;line-height:1.6;margin-top:12px}
+.err{color:#ff6961;font-size:15px;margin-top:10px;display:none}
+.swap{width:100%;background:none;border:0;color:#f5c518;font-size:15px;padding:6px}
+</style>
+</head>
+<body>
+<h1>計程車車資預估</h1>
+<div class="sub">北北基宜桃・跳表計程車預估，實際以計費器為準</div>
+
+<div class="seg">
+  <button id="tabAddr" class="on" onclick="setMode('addr')">地址計算</button>
+  <button id="tabManual" onclick="setMode('manual')">里程時間</button>
+</div>
+
+<div class="card">
+  <label>費率地區（上車地）</label>
+  <div class="chips" id="regionChips">
+    <button data-r="bbj" class="on">北北基</button>
+    <button data-r="taoyuan">桃園</button>
+    <button data-r="yilan">宜蘭</button>
+  </div>
+  <label>時段</label>
+  <div class="chips" id="periodChips">
+    <button data-p="day" class="on">日間</button>
+    <button data-p="night">夜間 23–06</button>
+    <button data-p="spring">春節加成</button>
+  </div>
+  <label>搭車日期（北北基新費率自動切換）</label>
+  <input type="date" id="rideDate">
+</div>
+
+<div class="card" id="addrCard">
+  <label>上車地址</label>
+  <input id="fromAddr" placeholder="例：新北市永和區中正路" autocomplete="off">
+  <button class="swap" onclick="swapAddr()">⇅ 上下車互換</button>
+  <label>下車地址</label>
+  <input id="toAddr" placeholder="例：台北市信義區市府路45號" autocomplete="off">
+  <div class="note">地址只寫到路／街／巷／弄也可以，會以該路段正中間為計算點；有門牌會比較準。</div>
+</div>
+
+<div class="card" id="manualCard" style="display:none">
+  <div class="row">
+    <div><label>里程（公里）</label><input id="km" type="number" inputmode="decimal" step="0.1" min="0" placeholder="例：8.5"></div>
+    <div><label>行程時間（分鐘）</label><input id="mins" type="number" inputmode="decimal" step="1" min="0" placeholder="例：25"></div>
+  </div>
+  <label>低速延滯時間（分鐘，選填）</label>
+  <input id="delayMins" type="number" inputmode="decimal" step="0.5" min="0" placeholder="不填就用行程時間自動估">
+  <div class="note">延滯就是塞車、等紅燈時速 5 公里以下的時間，會另外跳表。不填的話程式用平均速度估。</div>
+</div>
+
+<div class="card">
+  <label>國道通行費（元，選填）</label>
+  <input id="toll" type="number" inputmode="numeric" min="0" placeholder="沒走國道就不用填">
+</div>
+
+<button class="go" id="goBtn" onclick="calc()">計算車資</button>
+<div class="err" id="err"></div>
+
+<div class="card result" id="result">
+  <div style="color:#9a9a9e;font-size:14px">預估車資</div>
+  <div class="fare"><small>NT$</small> <span id="fareNum">0</span></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<div class="note" id="rateNote"></div>
+
+<script>
+let mode='addr', region='bbj', period='day';
+const $=id=>document.getElementById(id);
+$('rideDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+
+function setMode(m){mode=m;$('tabAddr').classList.toggle('on',m==='addr');$('tabManual').classList.toggle('on',m==='manual');$('addrCard').style.display=m==='addr'?'':'none';$('manualCard').style.display=m==='manual'?'':'none';}
+document.querySelectorAll('#regionChips button').forEach(b=>b.onclick=()=>{region=b.dataset.r;document.querySelectorAll('#regionChips button').forEach(x=>x.classList.toggle('on',x===b));showRate();});
+document.querySelectorAll('#periodChips button').forEach(b=>b.onclick=()=>{period=b.dataset.p;document.querySelectorAll('#periodChips button').forEach(x=>x.classList.toggle('on',x===b));showRate();});
+$('rideDate').onchange=showRate;
+function swapAddr(){const a=$('fromAddr').value;$('fromAddr').value=$('toAddr').value;$('toAddr').value=a;}
+
+// 費率表：baseKm 起程公里, base 起程元, stepM 續程公尺, stepFee 續程元, delaySec 延滯每幾秒, delayFee, extra 每趟加收
+function rate(){
+  const d=$('rideDate').value||'2026-12-20';
+  if(region==='bbj'){
+    const newFare=d>='2027-04-01';
+    const springFee=d>='2027-02-01'?50:30;
+    return {name:'北北基',baseKm:1.25,base:newFare?100:85,stepM:200,stepFee:5,delaySec:60,delayFee:5,
+      extra:period==='night'?(newFare?30:20):period==='spring'?springFee:0,
+      desc:`起程 1.25 公里 ${newFare?100:85} 元，續程每 200 公尺 5 元，延滯每 60 秒 5 元`+(period==='night'?`，夜間每趟加 ${newFare?30:20} 元`:period==='spring'?`，春節每趟加 ${springFee} 元`:'')+(newFare?'（2027/4/1 新費率）':'（2027/4/1 起起跳改 100 元、夜間加 30 元；2027/2/1 起春節加 50 元）')};
+  }
+  if(region==='taoyuan'){
+    return {name:'桃園',baseKm:1.25,base:90,stepM:200,stepFee:5,delaySec:80,delayFee:5,
+      extra:period==='spring'?50:0,
+      desc:'起程 1.25 公里 90 元，續程每 200 公尺 5 元，延滯每 80 秒 5 元'+(period==='night'?'，桃園無夜間加成':period==='spring'?'，春節每趟加 50 元':'')+'（桃園機場排班車另加 15%，本程式不含）'};
+  }
+  // 宜蘭：日夜整套費率不同；春節起程 150 元
+  if(period==='spring')return{name:'宜蘭',baseKm:1.25,base:150,stepM:200,stepFee:5,delaySec:100,delayFee:5,extra:0,desc:'春節：起程 1.25 公里 150 元，續程每 200 公尺 5 元，延滯每 100 秒 5 元'};
+  if(period==='night')return{name:'宜蘭',baseKm:1.25,base:120,stepM:200,stepFee:5,delaySec:100,delayFee:5,extra:0,desc:'夜間：起程 1.25 公里 120 元，續程每 200 公尺 5 元，延滯每 100 秒 5 元'};
+  return{name:'宜蘭',baseKm:1.5,base:120,stepM:250,stepFee:5,delaySec:120,delayFee:5,extra:0,desc:'日間：起程 1.5 公里 120 元，續程每 250 公尺 5 元，延滯每 120 秒 5 元'};
+}
+function showRate(){$('rateNote').textContent='目前費率（'+rate().name+'）：'+rate().desc+'。預估僅供參考，實際以車上計費器與上車時間為準。';}
+showRate();
+
+function fareCalc(km,totalMins,delayOverride){
+  const r=rate();
+  const extraKm=Math.max(0,km-r.baseKm);
+  const steps=Math.ceil(extraKm*1000/r.stepM-1e-9);
+  const distFee=steps*r.stepFee;
+  let delayMins;
+  if(delayOverride!=null&&!isNaN(delayOverride))delayMins=delayOverride;
+  else delayMins=Math.max(0,totalMins-km/30*60)*0.6; // 以時速30公里為順暢基準，超出時間的六成估為低速延滯（其餘是慢速行駛，里程已計）
+  const delayUnits=Math.floor(delayMins*60/r.delaySec);
+  const delayFee=delayUnits*r.delayFee;
+  const toll=parseFloat($('toll').value)||0;
+  const total=r.base+distFee+delayFee+r.extra+toll;
+  return{total,lines:[
+    `里程約 ${km.toFixed(1)} 公里，行程約 ${Math.round(totalMins)} 分鐘`,
+    `起程（${r.baseKm} 公里內）：${r.base} 元`,
+    `續程：${distFee} 元`,
+    `延滯計時（估低速約 ${delayMins.toFixed(0)} 分鐘）：${delayFee} 元`,
+    r.extra?`${period==='night'?'夜間':'春節'}加成：${r.extra} 元`:null,
+    toll?`國道通行費：${toll} 元`:null,
+  ].filter(Boolean).join('\n')};
+}
+
+async function geocode(q){
+  // Nominatim 回傳的點即該地址／路段的代表點；只寫到路街巷弄時，取該路段中間附近的點計算
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=tw&accept-language=zh-TW&q='+encodeURIComponent(q);
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('地址查詢失敗，請稍後再試');
+  const j=await res.json();
+  if(!j.length)throw new Error('查不到「'+q+'」，請加上縣市區，或寫到路名巷弄');
+  return{lat:parseFloat(j[0].lat),lon:parseFloat(j[0].lon),name:j[0].display_name};
+}
+async function route(a,b){
+  const url=`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`;
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('路線計算失敗，請稍後再試');
+  const j=await res.json();
+  if(j.code!=='Ok'||!j.routes.length)throw new Error('這兩個地址之間算不出開車路線');
+  return{km:j.routes[0].distance/1000,mins:j.routes[0].duration/60};
+}
+
+async function calc(){
+  $('err').style.display='none';$('result').style.display='none';
+  const btn=$('goBtn');btn.disabled=true;btn.textContent='計算中…';
+  try{
+    let out,head='';
+    if(mode==='manual'){
+      const km=parseFloat($('km').value),mins=parseFloat($('mins').value);
+      if(!(km>0))throw new Error('請輸入里程（公里）');
+      if(!(mins>0))throw new Error('請輸入行程時間（分鐘）');
+      const dv=$('delayMins').value===''?null:parseFloat($('delayMins').value);
+      out=fareCalc(km,mins,dv);
+    }else{
+      const fa=$('fromAddr').value.trim(),ta=$('toAddr').value.trim();
+      if(!fa||!ta)throw new Error('上下車地址都要填');
+      const a=await geocode(fa),b=await geocode(ta);
+      const rt=await route(a,b);
+      out=fareCalc(rt.km,rt.mins,null);
+      head=`上車點：${a.name.split(',').slice(0,3).join(' ')}\n下車點：${b.name.split(',').slice(0,3).join(' ')}\n`;
+    }
+    $('fareNum').textContent=out.total;
+    $('detail').textContent=head+out.lines;
+    $('result').style.display='block';
+    $('result').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    $('err').textContent=e.message;$('err').style.display='block';
+  }finally{btn.disabled=false;btn.textContent='計算車資';}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
