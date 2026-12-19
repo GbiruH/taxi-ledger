@@ -35,7 +35,7 @@ input,select{width:100%;min-width:0;height:40px;background:#2c2c2e;border:1px so
 .detail{text-align:left;color:#d8d8dc;font-size:15px;line-height:1.75;margin-top:10px;white-space:pre-line}
 .note{color:#8e8e93;font-size:12.5px;line-height:1.6;margin-top:12px}
 .err{color:#ff6961;font-size:15px;margin-top:10px;display:none}
-.seg3{display:flex;background:#2c2c2e;border-radius:12px;padding:3px;margin-bottom:6px}.seg3 button{flex:1;border:0;background:transparent;color:#d8d8dc;padding:6px 2px;border-radius:9px;font-size:16px;line-height:1.25}.seg3 button small{display:block;font-size:11.5px;color:#9a9a9e}.seg3 button.on{background:#f5c518;color:#111;font-weight:600}.seg3 button.on small{color:#444}.swap{width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
+.seg3{display:flex;background:#2c2c2e;border-radius:12px;padding:3px;margin-bottom:6px}.seg3 button{flex:1;border:0;background:transparent;color:#d8d8dc;padding:6px 2px;border-radius:9px;font-size:16px;line-height:1.25}.seg3 button small{display:block;font-size:11.5px;color:#9a9a9e}.seg3 button.on{background:#f5c518;color:#111;font-weight:600}.seg3 button.on small{color:#444}.sugg{display:none;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;margin-top:4px;overflow:hidden}.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #3a3a3c;color:#fff;font-size:16px;padding:9px 12px}.sugg button:last-child{border-bottom:0}.sugg small{display:block;color:#9a9a9e;font-size:12.5px;margin-top:2px}.swap{width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
 </style>
 </head>
 <body>
@@ -64,10 +64,10 @@ input,select{width:100%;min-width:0;height:40px;background:#2c2c2e;border:1px so
 </div>
 <div class="card" id="addrCard">
   <label>上車地址</label>
-  <input id="fromAddr" placeholder="例：新北市永和區中正路" autocomplete="off">
+  <input id="fromAddr" placeholder="打路名或關鍵字就好" autocomplete="off"><div class="sugg" id="fromSugg"></div>
   <button class="swap" onclick="swapAddr()">⇅ 上下車互換</button>
   <label>下車地址</label>
-  <input id="toAddr" placeholder="例：台北市信義區市府路45號" autocomplete="off">
+  <input id="toAddr" placeholder="打路名或關鍵字就好" autocomplete="off"><div class="sugg" id="toSugg"></div>
   <label>路況（影響行駛時間估計）</label>
   <div class="seg3" id="trafficChips" style="margin-bottom:2px">
     <button data-t="0.85">順暢<small>深夜、快速道路</small></button>
@@ -156,6 +156,34 @@ function fareCalc(km,totalMins,delayOverride){
   ].filter(Boolean).join('\n')};
 }
 
+
+function bindSuggest(inputId,boxId){
+  const inp=$(inputId),box=$(boxId);let timer=null,seq=0;
+  inp.addEventListener('input',()=>{
+    clearTimeout(timer);const q=inp.value.trim();const my=++seq;
+    if(q.length<2){box.style.display='none';box.innerHTML='';return;}
+    timer=setTimeout(async()=>{
+      try{
+        const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=tw&accept-language=zh-TW&addressdetails=1&q='+encodeURIComponent(q);
+        const res=await fetch(url);if(!res.ok||my!==seq)return;
+        const j=await res.json();if(my!==seq)return;
+        box.innerHTML='';
+        j.forEach(it=>{
+          const a=it.address||{};
+          const main=it.name||a.road||q;
+          const area=[a.state||a.county,a.city||a.town||a.village,a.city_district||a.suburb].filter(Boolean).join(' ');
+          const b=document.createElement('button');b.type='button';
+          b.innerHTML=main.replace(/</g,'&lt;')+'<small>'+(area||it.display_name).replace(/</g,'&lt;')+'</small>';
+          b.onclick=()=>{inp.value=(area?area+' ':'')+main;box.style.display='none';box.innerHTML='';};
+          box.appendChild(b);
+        });
+        box.style.display=j.length?'block':'none';
+      }catch(e){}
+    },450);
+  });
+  inp.addEventListener('blur',()=>setTimeout(()=>{box.style.display='none';},200));
+}
+bindSuggest('fromAddr','fromSugg');bindSuggest('toAddr','toSugg');
 function addrVariants(q){
   const out=[];const push=v=>{v=(v||'').trim();if(v&&!out.includes(v))out.push(v);};
   let v=q.trim();push(v);
