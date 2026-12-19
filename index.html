@@ -84,6 +84,10 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .opts{display:flex;gap:10px}.opts:not(:empty){margin-top:14px}
 .opts button{flex:1;background:#23262e;color:#cfd3dc;border:1.5px solid #333842;border-radius:20px;padding:12px 2px;font-size:13px;font-weight:400;white-space:nowrap}
 .opts button.on{background:#17456e;color:#fff;border-color:#2f9bff}
+.couponrow{display:none;align-items:center;gap:10px;margin-top:8px;background:#1b1e24;border:1.5px solid #333842;border-radius:14px;padding:6px 12px}
+.couponrow.on{display:flex}
+.couponrow span{color:#a8adb8;font-size:15px;flex:none}
+.couponrow input{flex:1;min-width:0;background:#262a32;border:0;border-radius:10px;color:#fff;font-size:17px;padding:8px 10px;outline:0}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;flex:1;min-height:0}
 .pad button{background:#33363f;color:#fff;border:0;border-radius:16px;font-size:30px;font-weight:400;min-height:0}
 .pad button:active{filter:brightness(1.4)}
@@ -224,6 +228,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
     </div>
   </div>
   <div class="opts" id="calcOpts"></div>
+  <div class="couponrow" id="calcCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="calcCoupon" placeholder="0（沒券不用填）"></div>
   <div class="pad" id="pad"></div>
   <div class="actions" id="calcActions">
     <button class="cancel" id="calcCancel">取消</button>
@@ -270,6 +275,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
   <div class="fcard">
     <div class="fl"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>車資金額</span></div>
     <div class="amtrow"><span class="dollar">$</span><input type="number" inputmode="numeric" id="addAmt" placeholder="請輸入實收金額…"><button class="clr" id="addAmtClear">✕</button></div>
+    <div class="couponrow" id="addCouponRow"><span>優惠券</span><input type="number" inputmode="numeric" id="addCoupon" placeholder="0（沒券不用填）"></div>
   </div>
   <div class="fcard">
     <div class="fl"><svg class="fill" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5" fill="#1b1e24"/></svg><span>備註（選填）</span></div>
@@ -300,14 +306,14 @@ const PLATFORMS=[
  {id:"other",name:"其他",short:"…",bg:"#6b7280",fg:"#fff",frame:"#2c2c2e",color:"#6b7280",input:"net",hint:"請輸入金額：",rate:"0%"},
 ];
 const plat=id=>PLATFORMS.find(p=>p.id===id);
-function calc(pid,opt,input){
+function calc(pid,opt,input,coupon){coupon=Math.max(0,Math.round(+coupon||0));
   input=Math.max(0,Math.round(+input||0));let fare,net,comm;
   const pct=(f,r)=>Math.ceil(f*r);
   switch(pid){
     case "uber":net=input;fare=Math.round(net/0.75);break;
     case "taiwan":fare=input;comm=pct(fare,.15);net=fare-comm;break;
     case "yoxi":fare=input;
-      if(opt==="card"){net=fare-Math.ceil(fare*.1)-Math.round(fare*.0191);comm=fare-net;}
+      if(opt==="card"){net=fare-Math.ceil(fare*.1)-Math.round(Math.max(0,fare-coupon)*.02);comm=fare-net;}
       else if(opt==="spot5"){comm=pct(fare,.10)+5;net=fare-comm;}
       else if(opt==="spot20"){comm=pct(fare,.10)+20;net=fare-comm;}
       else{comm=pct(fare,.10);net=fare-comm;}
@@ -387,7 +393,8 @@ let calcState=null;
 function openCalc(pid,editId){
   const p=plat(pid);
   const rec=editId?DB.records.find(r=>r.id===editId):null;
-  calcState={pid,opt:rec?rec.option:(p.options?p.options[0].id:null),val:rec?String(rec.input):"0",editId:editId||null};
+  calcState={pid,opt:rec?rec.option:(p.options?p.options[0].id:null),val:rec?String(rec.input):"0",coupon:rec?(rec.coupon||0):0,editId:editId||null};
+  $("calcCoupon").value=calcState.coupon||"";
   $("calcIcon").textContent=p.short;$("calcIcon").style.background=p.bg;$("calcIcon").style.color=p.fg;
   $("calcIcon").style.fontSize=p.short.length>3?"15px":"22px";
   $("calcTitle").textContent=p.name;$("calcHint").textContent=p.hint;
@@ -406,7 +413,8 @@ function renderCalcOpts(){
 function renderCalc(){
   const v=parseInt(calcState.val||"0",10);
   $("calcBig").textContent=v.toLocaleString("en-US");
-  const c=calc(calcState.pid,calcState.opt,v);
+  $("calcCouponRow").className="couponrow"+((calcState.pid==="yoxi"&&calcState.opt==="card")?" on":"");
+  const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
   $("calcNet").textContent=money(c.net);$("calcFare").textContent=money(c.fare);
   $("calcComm").textContent=v?("-"+money(c.comm)):"-";
   $("calcSave").disabled=!v;
@@ -421,6 +429,7 @@ function buildPad(){
       calcState.val=v;renderCalc();};
     padEl.appendChild(b);});
 }
+$("calcCoupon").oninput=()=>{calcState.coupon=parseInt($("calcCoupon").value||"0",10)||0;renderCalc();};
 $("calcCancel").onclick=()=>$("calcSheet").classList.remove("on");
 $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   if(!confirm("確定刪除這筆紀錄？"))return;
@@ -428,12 +437,12 @@ $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   $("calcSheet").classList.remove("on");$("detailSheet").classList.remove("on");renderAll();toast("已刪除");};
 $("calcSave").onclick=()=>{
   const v=parseInt(calcState.val||"0",10);if(!v)return;
-  const c=calc(calcState.pid,calcState.opt,v);
+  const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
   if(calcState.editId){const r=DB.records.find(r=>r.id===calcState.editId);
-    Object.assign(r,{option:calcState.opt,input:v,fare:c.fare,net:c.net,comm:c.comm});
+    Object.assign(r,{option:calcState.opt,input:v,coupon:calcState.coupon||0,fare:c.fare,net:c.net,comm:c.comm});
     toast("已更新");
   }else{const now=new Date();
-    DB.records.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),platform:calcState.pid,option:calcState.opt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:now.getTime(),workday:workdayOf(now),note:""});
+    DB.records.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),platform:calcState.pid,option:calcState.opt,input:v,coupon:calcState.coupon||0,fare:c.fare,net:c.net,comm:c.comm,ts:now.getTime(),workday:workdayOf(now),note:""});
     toast("已儲存 "+money(c.net));}
   save();$("calcSheet").classList.remove("on");$("detailSheet").classList.remove("on");renderAll();
 };
@@ -453,6 +462,7 @@ function openDetail(id){
      <div class="kv"><span>實收</span><span class="green">${money(r.net)}</span></div>
      <div class="kv"><span>平台抽成</span><span class="red">-${money(r.comm)}</span></div>
      <div class="kv"><span>抽成方式</span><span>${rateLabel(r.platform,r.option)}</span></div>
+     ${r.coupon?`<div class="kv"><span>優惠券</span><span>${money(r.coupon)}</span></div>`:""}
      ${r.note?`<div class="kv"><span>備註</span><span>${r.note.replace(/</g,"&lt;")}</span></div>`:""}
    </div>`;
   $("detailSheet").classList.add("on");
@@ -462,7 +472,7 @@ $("detailEdit").onclick=()=>{const r=DB.records.find(x=>x.id===detailId);if(!r)r
   editId=r.id;addPid=r.platform;addOpt=r.option||(plat(r.platform).options?plat(r.platform).options[0].id:null);
   buildAddMenu();$("addPlatMenu").classList.remove("on");
   const d=new Date(r.ts);$("addDate").value=dstr(d);$("addTime").value=pad(d.getHours())+":"+pad(d.getMinutes());
-  $("addAmt").value=r.input;$("addNote").value=r.note||"";$("addTitle").textContent="編輯收入記錄";
+  $("addAmt").value=r.input;$("addCoupon").value=r.coupon||"";$("addNote").value=r.note||"";$("addTitle").textContent="編輯收入記錄";
   renderAddPlat();renderAddOpts();renderAddPreview();renderAddDateTime();
   $("addSheet").classList.add("on");};
 $("detailDel").onclick=()=>{if(!confirm("確定刪除這筆紀錄？"))return;
@@ -526,7 +536,8 @@ function renderAddOpts(){
 }
 function renderAddPreview(){
   const v=parseInt($("addAmt").value||"0",10);
-  const c=calc(addPid,addOpt,v);
+  $("addCouponRow").className="couponrow"+((addPid==="yoxi"&&addOpt==="card")?" on":"");
+  const c=calc(addPid,addOpt,v,parseInt($("addCoupon").value||"0",10)||0);
   $("addNet").textContent=money(c.net);$("addFare").textContent=money(c.fare);
   $("addComm").textContent="-"+money(c.comm);
   $("addSave").classList.toggle("ready",!!v);
@@ -542,12 +553,13 @@ $("fabAdd").onclick=()=>{
   buildAddMenu();$("addPlatMenu").classList.remove("on");
   $("addDate").value=selDay;
   const n=new Date();$("addTime").value=pad(n.getHours())+":"+pad(n.getMinutes());
-  $("addAmt").value="";$("addNote").value="";
+  $("addAmt").value="";$("addCoupon").value="";$("addNote").value="";
   renderAddPlat();renderAddOpts();renderAddPreview();renderAddDateTime();
   $("addSheet").classList.add("on");
 };
 $("addPlatBtn").onclick=()=>$("addPlatMenu").classList.toggle("on");
 $("addAmt").oninput=renderAddPreview;
+$("addCoupon").oninput=renderAddPreview;
 $("addAmtClear").onclick=()=>{$("addAmt").value="";renderAddPreview();$("addAmt").focus();};
 $("addDate").onchange=renderAddDateTime;
 $("addTime").onchange=renderAddDateTime;
@@ -555,12 +567,12 @@ $("addBack").onclick=()=>$("addSheet").classList.remove("on");
 function doAddSave(){
   const v=parseInt($("addAmt").value||"0",10);
   if(!v){toast("請輸入金額",true);return;}
-  const c=calc(addPid,addOpt,v);
+  const cp=parseInt($("addCoupon").value||"0",10)||0;const c=calc(addPid,addOpt,v,cp);
   const dt=new Date($("addDate").value+"T"+($("addTime").value||"12:00")+":00");
   if(editId){const r=DB.records.find(x=>x.id===editId);
-    if(r)Object.assign(r,{platform:addPid,option:addOpt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:workdayOf(dt),note:$("addNote").value.trim()});
+    if(r)Object.assign(r,{platform:addPid,option:addOpt,input:v,coupon:cp,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:workdayOf(dt),note:$("addNote").value.trim()});
     editId=null;$("detailSheet").classList.remove("on");
-  }else DB.records.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),platform:addPid,option:addOpt,input:v,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:$("addDate").value,note:$("addNote").value.trim()});
+  }else DB.records.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),platform:addPid,option:addOpt,input:v,coupon:cp,fare:c.fare,net:c.net,comm:c.comm,ts:dt.getTime(),workday:$("addDate").value,note:$("addNote").value.trim()});
   save();selDay=workdayOf(dt);
   $("addSheet").classList.remove("on");renderAll();toast("已儲存 "+money(c.net));
 }
