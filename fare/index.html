@@ -156,14 +156,27 @@ function fareCalc(km,totalMins,delayOverride){
   ].filter(Boolean).join('\n')};
 }
 
+function addrVariants(q){
+  const out=[];const push=v=>{v=(v||'').trim();if(v&&!out.includes(v))out.push(v);};
+  let v=q.trim();push(v);
+  v=v.replace(/^\d{3,6}/,'');push(v);
+  v=v.replace(/[^縣市區鄉鎮]{1,4}里/,'');push(v);
+  v=v.replace(/\d+樓.*$/,'').replace(/之\d+.*$/,'');push(v);
+  push(v.replace(/\d+號.*$/,'號'));
+  push(v.replace(/\d+號.*$/,''));
+  push(v.replace(/\d+巷.*$/,''));
+  push(v.replace(/\d+弄.*$/,''));
+  return out;
+}
 async function geocode(q){
-  // Nominatim 回傳的點即該地址／路段的代表點；只寫到路街巷弄時，取該路段中間附近的點計算
-  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=tw&accept-language=zh-TW&q='+encodeURIComponent(q);
-  const res=await fetch(url);
-  if(!res.ok)throw new Error('地址查詢失敗，請稍後再試');
-  const j=await res.json();
-  if(!j.length)throw new Error('查不到「'+q+'」，請加上縣市區，或寫到路名巷弄');
-  return{lat:parseFloat(j[0].lat),lon:parseFloat(j[0].lon),name:j[0].display_name};
+  for(const v of addrVariants(q)){
+    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=tw&accept-language=zh-TW&viewbox=121.0,25.4,122.2,24.3&bounded=0&q='+encodeURIComponent(v);
+    const res=await fetch(url);
+    if(!res.ok)continue;
+    const j=await res.json();
+    if(j.length)return{lat:parseFloat(j[0].lat),lon:parseFloat(j[0].lon),name:j[0].display_name};
+  }
+  throw new Error('查不到「'+q+'」，請加上縣市區，或寫到路名巷弄');
 }
 async function route(a,b){
   const url=`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&steps=true`;
