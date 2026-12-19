@@ -159,39 +159,32 @@ function fareCalc(km,totalMins,delayOverride){
 
 
 function bindSuggest(inputId,boxId){
-  const inp=$(inputId),box=$(boxId);let timer=null,seq=0;
-  const rank=a=>{const t=(a.state||'')+(a.county||'')+(a.city||'');if(/臺北市|台北市/.test(t))return 0;if(/新北市/.test(t))return 1;if(/基隆/.test(t))return 2;if(/桃園/.test(t))return 3;if(/宜蘭/.test(t))return 4;return 5;};
+  const inp=$(inputId),box=$(boxId);let timer=null,seq=0,pending=null;
+  const rank=t=>{if(/臺北市|台北市/.test(t))return 0;if(/新北市/.test(t))return 1;if(/基隆/.test(t))return 2;if(/桃園/.test(t))return 3;if(/宜蘭/.test(t))return 4;return 5;};
+  async function search(q){
+    const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=40&lang=zh&lat=25.05&lon=121.55');
+    const j=await res.json();
+    let items=(j.features||[]).map(f=>{const p=f.properties||{};const main=p.name||p.street||q;const area=[p.state,p.city,p.district].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ');return{main,area,lat:f.geometry.coordinates[1]};}).filter(it=>it.area);
+    const seen=new Set();items=items.filter(it=>{const k=it.main+'|'+it.area;if(seen.has(k))return false;seen.add(k);return true;});
+    items.sort((x,y)=>(rank(x.area)-rank(y.area))||(y.lat-x.lat));
+    return items.slice(0,30);
+  }
+  function show(items,q){
+    box.innerHTML='';
+    items.forEach(it=>{
+      const b=document.createElement('button');b.type='button';
+      b.innerHTML=it.main.replace(/</g,'&lt;')+'<small>'+it.area.replace(/</g,'&lt;')+'</small>';
+      b.onclick=()=>{const num=(q.match(/\d+號/)||[''])[0];inp.value=it.area+' '+it.main+(num&&!it.main.includes(num)?num:'');box.style.display='none';box.innerHTML='';};
+      box.appendChild(b);
+    });
+    box.style.display=items.length?'block':'none';
+  }
   inp.addEventListener('input',()=>{
-    clearTimeout(timer);const q=inp.value.trim();const my=++seq;
+    clearTimeout(timer);const q=inp.value.trim();const my=++seq;pending=null;
     if(q.length<2){box.style.display='none';box.innerHTML='';return;}
-    timer=setTimeout(async()=>{
-      const queries=[q];const road=q.replace(/\d+號.*$/,'').replace(/\d+巷.*$/,'巷').trim();
-      if(road&&road!==q)queries.push(road);
-      let all=[];
-      for(const qq of queries){
-        try{
-          const urls=['https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&countrycodes=tw&accept-language=zh-TW&addressdetails=1&viewbox=121.0,25.4,122.2,24.3&bounded=1&q='+encodeURIComponent(qq),'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&countrycodes=tw&accept-language=zh-TW&addressdetails=1&q='+encodeURIComponent(qq)];for(const url of urls){
-          const res=await fetch(url);if(!res.ok)continue;
-          const j=await res.json();all=all.concat(j);}
-        }catch(e){}
-      }
-      if(my!==seq)return;
-      const seen=new Set();all=all.filter(it=>{const k=it.display_name;if(seen.has(k))return false;seen.add(k);return true;});
-      all.sort((x,y)=>(rank(x.address||{})-rank(y.address||{}))||(parseFloat(y.lat)-parseFloat(x.lat)));
-      box.innerHTML='';
-      const seen2=new Set();all=all.filter(it=>{const a=it.address||{};const k=(it.name||a.road||'')+'|'+[a.state||a.county,a.city||a.town,a.city_district||a.suburb].join(' ');if(seen2.has(k))return false;seen2.add(k);return true;});all.slice(0,20).forEach(it=>{
-        const a=it.address||{};
-        const main=it.name||a.road||q;
-        const area=[a.state||a.county,a.city||a.town||a.village,a.city_district||a.suburb].filter(Boolean).join(' ');
-        const b=document.createElement('button');b.type='button';
-        b.innerHTML=main.replace(/</g,'&lt;')+'<small>'+(area||it.display_name).replace(/</g,'&lt;')+'</small>';
-        b.onclick=()=>{const num=(q.match(/\d+號/)||[''])[0];inp.value=(area?area+' ':'')+main+(num&&!main.includes(num)?num:'');box.style.display='none';box.innerHTML='';};
-        box.appendChild(b);
-      });
-      box.style.display=all.length?'block':'none';
-    },250);
+    timer=setTimeout(async()=>{try{const items=await search(q);if(my!==seq)return;pending={items,q};if(document.activeElement!==inp)show(items,q);}catch(e){}},300);
   });
-  
+  inp.addEventListener('blur',()=>{if(pending)show(pending.items,pending.q);});
 }
 bindSuggest('fromAddr','fromSugg');bindSuggest('toAddr','toSugg');
 function addrVariants(q){
