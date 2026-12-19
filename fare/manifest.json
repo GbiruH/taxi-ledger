@@ -1,1 +1,16 @@
-{"background_color":"#111111","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"name":"計程車車資預估","short_name":"車資預估","start_url":".","theme_color":"#111111"}
+{
+ "background_color": "#111111",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ],
+ "name": "計程車車資預估",
+ "short_name": "車資預估",
+ "start_url": ".",
+ "theme_color": "#111111"
+}
