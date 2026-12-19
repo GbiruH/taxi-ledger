@@ -162,7 +162,7 @@ function bindSuggest(inputId,boxId){
   const inp=$(inputId),box=$(boxId);let timer=null,seq=0,pending=null;
   const rank=t=>{if(/臺北市|台北市/.test(t))return 0;if(/新北市/.test(t))return 1;if(/基隆/.test(t))return 2;if(/桃園/.test(t))return 3;if(/宜蘭/.test(t))return 4;return 5;};
   async function search(q){
-    const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=40&lang=zh&lat=25.05&lon=121.55');
+    const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=40&lat=25.05&lon=121.55');
     const j=await res.json();
     let items=(j.features||[]).map(f=>{const p=f.properties||{};const main=p.name||p.street||q;const area=[p.state,p.city,p.district].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ');return{main,area,lat:f.geometry.coordinates[1]};}).filter(it=>it.area);
     const seen=new Set();items=items.filter(it=>{const k=it.main+'|'+it.area;if(seen.has(k))return false;seen.add(k);return true;});
