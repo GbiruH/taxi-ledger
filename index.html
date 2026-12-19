@@ -91,6 +91,8 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .couponrow .cval{flex:1;background:#262a32;border-radius:10px;color:#fff;font-size:17px;padding:8px 10px;min-height:20px}
 .couponrow.active{background:#262a32;border-color:#4a4f5a}
 .display.active{background:#14161b}
+.cursor{display:inline-block;width:2px;height:.95em;background:#fff;vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;flex:1;min-height:0}
 .pad button{background:#33363f;color:#fff;border:0;border-radius:16px;font-size:32px;font-weight:400;min-height:0;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .pad button:active{filter:brightness(1.4)}
@@ -418,9 +420,9 @@ function renderCalcOpts(){
 }
 function renderCalc(){
   const v=parseFloat(calcState.val||"0")||0;
-  $("calcBig").textContent=calcState.val;
+  $("calcBig").innerHTML=(calcState.target==="amt"?(calcState.val==="0"?"":calcState.val)+'<span class="cursor"></span>':calcState.val);
   $("calcCouponRow").className="couponrow"+((calcState.pid==="yoxi"&&calcState.opt==="card")?" on":"")+(calcState.target==="coupon"?" active":"");
-  $("calcCouponVal").textContent=calcState.cval;
+  $("calcCouponVal").innerHTML=(calcState.target==="coupon"?(calcState.cval==="0"?"":calcState.cval)+'<span class="cursor"></span>':calcState.cval);
   document.querySelector("#calcSheet .display").classList.toggle("active",calcState.target==="amt");
   const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
   $("calcNet").textContent=money(c.net);$("calcFare").textContent=money(c.fare);
