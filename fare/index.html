@@ -177,7 +177,7 @@ function bindSuggest(inputId,boxId){
       }
       if(my!==seq)return;
       const seen=new Set();all=all.filter(it=>{const k=it.display_name;if(seen.has(k))return false;seen.add(k);return true;});
-      all.sort((x,y)=>rank(x.address||{})-rank(y.address||{}));
+      all.sort((x,y)=>(rank(x.address||{})-rank(y.address||{}))||(parseFloat(y.lat)-parseFloat(x.lat)));
       box.innerHTML='';
       const seen2=new Set();all=all.filter(it=>{const a=it.address||{};const k=(it.name||a.road||'')+'|'+[a.state||a.county,a.city||a.town,a.city_district||a.suburb].join(' ');if(seen2.has(k))return false;seen2.add(k);return true;});all.slice(0,20).forEach(it=>{
         const a=it.address||{};
