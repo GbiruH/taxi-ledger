@@ -191,7 +191,7 @@ function bindSuggest(inputId,boxId){
       box.style.display=all.length?'block':'none';
     },250);
   });
-  inp.addEventListener('blur',()=>setTimeout(()=>{box.style.display='none';},250));
+  
 }
 bindSuggest('fromAddr','fromSugg');bindSuggest('toAddr','toSugg');
 function addrVariants(q){
