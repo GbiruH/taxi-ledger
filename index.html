@@ -309,12 +309,12 @@ const plat=id=>PLATFORMS.find(p=>p.id===id);
 const r2=n=>Math.round(n*100)/100;
 function calc(pid,opt,input,coupon){coupon=Math.max(0,r2(+coupon||0));
   input=Math.max(0,r2(+input||0));let fare,net,comm;
-  const pct=(f,r)=>Math.ceil(f*r*100)/100;
+  const pct=(f,r)=>Math.ceil(f*r);
   switch(pid){
     case "uber":net=input;fare=r2(net/0.75);break;
     case "taiwan":fare=input;comm=pct(fare,.15);net=r2(fare-comm);break;
     case "yoxi":fare=input;
-      if(opt==="card"){net=r2(fare-Math.ceil(fare*.1*100)/100-Math.round(Math.max(0,fare-coupon)*.02*100)/100);comm=r2(fare-net);}
+      if(opt==="card"){net=r2(fare-Math.ceil(fare*.1)-Math.round(Math.max(0,fare-coupon)*.02));comm=r2(fare-net);}
       else if(opt==="spot5"){comm=r2(pct(fare,.10)+5);net=r2(fare-comm);}
       else if(opt==="spot20"){comm=r2(pct(fare,.10)+20);net=r2(fare-comm);}
       else{comm=pct(fare,.10);net=r2(fare-comm);}
