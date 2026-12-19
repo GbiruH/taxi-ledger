@@ -182,7 +182,7 @@ function bindSuggest(inputId,boxId){
   inp.addEventListener('input',()=>{
     clearTimeout(timer);const q=inp.value.trim();const my=++seq;pending=null;
     if(q.length<2){box.style.display='none';box.innerHTML='';return;}
-    timer=setTimeout(async()=>{try{const items=await search(q);if(my!==seq)return;pending={items,q};if(document.activeElement!==inp)show(items,q);}catch(e){}},300);
+    timer=setTimeout(async()=>{try{const items=await search(q);if(my!==seq)return;pending={items,q};show(items,q);}catch(e){}},300);
   });
   inp.addEventListener('blur',()=>{if(pending)show(pending.items,pending.q);});
   inp.addEventListener('focus',()=>{document.querySelectorAll('.sugg').forEach(b=>{if(b!==box){b.style.display='none';b.innerHTML='';}});});
