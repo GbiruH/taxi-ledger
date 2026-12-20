@@ -162,9 +162,9 @@ function bindSuggest(inputId,boxId){
   const inp=$(inputId),box=$(boxId);let timer=null,seq=0,pending=null;
   const rank=t=>{if(/臺北市|台北市/.test(t))return 0;if(/新北市/.test(t))return 1;if(/基隆/.test(t))return 2;if(/桃園/.test(t))return 3;if(/宜蘭/.test(t))return 4;return 5;};
   async function search(q){
-    const res=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=40&lat=25.05&lon=121.55');
+    const res=await fetch('https://api.tomtom.com/search/2/search/'+encodeURIComponent(q)+'.json?key=NfxeeYwurVn2H2ASULZa9xHfhZCUTfbQ&countrySet=TW&lat=25.008&lon=121.515&limit=40&language=zh-TW');
     const j=await res.json();
-    let items=(j.features||[]).map(f=>{const p=f.properties||{};const main=p.name||p.street||q;const area=[p.state,p.city,p.district,p.street,p.housenumber].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ');return{main,area,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};}).filter(it=>it.area&&/[\u4e00-\u9fff]/.test(it.area));
+    let items=(j.results||[]).map(r=>{const a=r.address||{};const main=(r.poi&&r.poi.name)||a.streetName||q;const area=a.freeformAddress||[a.countrySubdivision,a.municipality,a.municipalitySubdivision,a.streetName,a.streetNumber].filter(Boolean).join(' ');return{main,area,lat:r.position.lat,lon:r.position.lon};}).filter(it=>it.area);
     const seen=new Set();items=items.filter(it=>{const k=it.main+'|'+it.area;if(seen.has(k))return false;seen.add(k);return true;});
     items.sort((x,y)=>{const rx=rank(x.area),ry=rank(y.area);const gx=rx<=1?0:1,gy=ry<=1?0:1;if(gx!==gy)return gx-gy;if(gx===0){const d=(it)=>(it.lat-25.008)**2+(it.lon-121.515)**2;return d(x)-d(y);}return y.lat-x.lat;});
     return items.slice(0,30);
