@@ -161,8 +161,8 @@ function fareCalc(km,totalMins,delayOverride){
 function bindSuggest(inputId,boxId){
   const inp=$(inputId),box=$(boxId);let timer=null,seq=0,pending=null;
   const rank=t=>{if(/臺北市|台北市/.test(t))return 0;if(/新北市/.test(t))return 1;if(/基隆/.test(t))return 2;if(/桃園/.test(t))return 3;if(/宜蘭/.test(t))return 4;return 5;};
-  async function search(q){
-    const res=await fetch('https://api.tomtom.com/search/2/search/'+encodeURIComponent(q)+'.json?key=NfxeeYwurVn2H2ASULZa9xHfhZCUTfbQ&countrySet=TW&lat=25.008&lon=121.515&limit=40&language=zh-TW');
+  async function search(q){ if(!localStorage.getItem('tomtomKey')){const k=prompt('請貼上你的 TomTom 金鑰（免費註冊 my.tomtom.com）');if(k)localStorage.setItem('tomtomKey',k.trim());}
+    const res=await fetch('https://api.tomtom.com/search/2/search/'+encodeURIComponent(q)+'.json?key='+encodeURIComponent(localStorage.getItem('tomtomKey')||'')+'&countrySet=TW&lat=25.008&lon=121.515&limit=40&language=zh-TW');
     const j=await res.json();
     let items=(j.results||[]).map(r=>{const a=r.address||{};const main=(r.poi&&r.poi.name)||a.streetName||q;const area=a.freeformAddress||[a.countrySubdivision,a.municipality,a.municipalitySubdivision,a.streetName,a.streetNumber].filter(Boolean).join(' ');return{main,area,lat:r.position.lat,lon:r.position.lon};}).filter(it=>it.area);
     const seen=new Set();items=items.filter(it=>{const k=it.main+'|'+it.area;if(seen.has(k))return false;seen.add(k);return true;});
@@ -200,9 +200,9 @@ function addrVariants(q){
   push(v.replace(/\d+弄.*$/,''));
   return out;
 }
-async function geocode(q){
+async function geocode(q){ if(!localStorage.getItem('tomtomKey')){const k=prompt('請貼上你的 TomTom 金鑰（免費註冊 my.tomtom.com）');if(k)localStorage.setItem('tomtomKey',k.trim());}
   for(const v of addrVariants(q)){
-    const url='https://api.tomtom.com/search/2/search/'+encodeURIComponent(v)+'.json?key=NfxeeYwurVn2H2ASULZa9xHfhZCUTfbQ&countrySet=TW&lat=25.008&lon=121.515&limit=10&language=zh-TW';
+    const url='https://api.tomtom.com/search/2/search/'+encodeURIComponent(v)+'.json?key='+encodeURIComponent(localStorage.getItem('tomtomKey')||'')+'&countrySet=TW&lat=25.008&lon=121.515&limit=10&language=zh-TW';
     const res=await fetch(url);
     if(!res.ok)continue;
     const j=await res.json();
