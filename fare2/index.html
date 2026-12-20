@@ -24,18 +24,18 @@ label{display:block;color:#9a9a9e;font-size:12px;margin:5px 0 3px}
 label:first-child{margin-top:0}
 input,select{width:100%;min-width:0;height:40px;background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;border-radius:10px;padding:9px 12px;font-size:16px;-webkit-appearance:none;appearance:none}
 .row{display:flex;gap:10px}.row>div{flex:1}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
 .chips button{border:1px solid #3a3a3c;background:#2c2c2e;color:#d8d8dc;padding:7px 13px;border-radius:999px;font-size:15px}
 .chips button.on{background:#f5c518;color:#111;border-color:#f5c518;font-weight:600}
-.go{width:100%;border:0;background:#f5c518;color:#111;font-size:18px;font-weight:700;padding:11px;border-radius:14px;margin-top:12px}
+.go{width:100%;border:0;background:#f5c518;color:#111;font-size:18px;font-weight:700;padding:11px;border-radius:14px;margin-top:20px}
 .go:disabled{opacity:.5}
 .result{display:none;text-align:center}
 .fare{font-size:52px;font-weight:800;color:#f5c518;line-height:1.1}
 .fare small{font-size:20px}
 .detail{text-align:left;color:#d8d8dc;font-size:15px;line-height:1.75;margin-top:10px;white-space:pre-line}
-.note{color:#8e8e93;font-size:12.5px;line-height:1.6;margin-top:12px}
+.note{color:#8e8e93;font-size:12.5px;line-height:1.6;margin-top:20px}
 .err{color:#ff6961;font-size:15px;margin-top:10px;display:none}
-.seg3{display:flex;background:#2c2c2e;border-radius:12px;padding:3px;margin-bottom:6px}.seg3 button{flex:1;border:0;background:transparent;color:#d8d8dc;padding:6px 2px;border-radius:9px;font-size:16px;line-height:1.25}.seg3 button small{display:block;font-size:11.5px;color:#9a9a9e}.seg3 button.on{background:#f5c518;color:#111;font-weight:600}.seg3 button.on small{color:#444}.sugg{display:none;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;margin-top:12px}.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #3a3a3c;color:#fff;font-size:16px;padding:9px 12px}.sugg button:last-child{border-bottom:0}.sugg small{display:block;color:#9a9a9e;font-size:12.5px;margin-top:2px}.swap{margin-top:4px;width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
+.seg3{display:flex;background:#2c2c2e;border-radius:12px;padding:3px;margin-bottom:6px}.seg3 button{flex:1;border:0;background:transparent;color:#d8d8dc;padding:6px 2px;border-radius:9px;font-size:16px;line-height:1.25}.seg3 button small{display:block;font-size:11.5px;color:#9a9a9e}.seg3 button.on{background:#f5c518;color:#111;font-weight:600}.seg3 button.on small{color:#444}.sugg{display:none;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#2c2c2e;border:1px solid #3a3a3c;border-radius:10px;margin-top:20px}.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #3a3a3c;color:#fff;font-size:16px;padding:9px 12px}.sugg button:last-child{border-bottom:0}.sugg small{display:block;color:#9a9a9e;font-size:12.5px;margin-top:2px}.swap{margin-top:4px;width:100%;background:none;border:0;color:#f5c518;font-size:14px;padding:3px}
 </style>
 </head>
 <body>
@@ -44,7 +44,7 @@ input,select{width:100%;min-width:0;height:40px;background:#2c2c2e;border:1px so
   <div><label>搭車日期（決定費率版本）</label><input type="date" id="rideDate"></div>
   <div><label>國道通行費（元）</label><input id="toll" type="number" inputmode="numeric" min="0" placeholder="地址模式自動估"></div>
 </div>
-<div class="sub" style="margin-top:12px">北北基・桃園・宜蘭跳表預估，實際以計費器為準。</div>
+<div class="sub" style="margin-top:20px">北北基・桃園・宜蘭跳表預估，實際以計費器為準。</div>
 <div class="seg">
   <button id="tabAddr" class="on" onclick="setMode('addr')">地址估算</button>
   <button id="tabManual" onclick="setMode('manual')">里程＋時間</button>
@@ -74,7 +74,7 @@ input,select{width:100%;min-width:0;height:40px;background:#2c2c2e;border:1px so
     <button data-t="1" class="on">一般<small>平常市區</small></button>
     <button data-t="1.35">尖峰<small>塞車時段</small></button>
   </div>
-  <div class="note" style="margin-top:12px">地址只寫到路／街／巷／弄也可以，會以該路段正中間為計算點；有門牌會比較準。</div>
+  <div class="note" style="margin-top:20px">地址只寫到路／街／巷／弄也可以，會以該路段正中間為計算點；有門牌會比較準。</div>
 </div>
 
 <div class="card" id="manualCard" style="display:none">
