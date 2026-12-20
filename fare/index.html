@@ -174,7 +174,7 @@ function bindSuggest(inputId,boxId){
     items.forEach(it=>{
       const b=document.createElement('button');b.type='button';
       b.innerHTML=it.main.replace(/</g,'&lt;')+'<small>'+it.area.replace(/</g,'&lt;')+'</small>';
-      b.onpointerdown=e=>{e.preventDefault();const num=(q.match(/\d+號/)||[''])[0];inp.value=it.area+' '+it.main+(num&&!it.main.includes(num)?num:'');box.style.display='none';box.innerHTML='';};
+      b.onclick=()=>{const num=(q.match(/\d+號/)||[''])[0];inp.value=it.area+' '+it.main+(num&&!it.main.includes(num)?num:'');box.style.display='none';box.innerHTML='';};
       box.appendChild(b);
     });
     box.style.display=items.length?'block':'none';
