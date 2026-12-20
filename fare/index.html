@@ -161,7 +161,7 @@ function fareCalc(km,totalMins,delayOverride){
 function bindSuggest(inputId,boxId){
   const inp=$(inputId),box=$(boxId);let timer=null,seq=0,pending=null;
   const rank=t=>{if(/臺北市|台北市/.test(t))return 0;if(/新北市/.test(t))return 1;if(/基隆/.test(t))return 2;if(/桃園/.test(t))return 3;if(/宜蘭/.test(t))return 4;return 5;};
-  async function search(q){ if(!localStorage.getItem('tomtomKey')){const k=prompt('請貼上你的 TomTom 金鑰\n（免費註冊 my.tomtom.com）');if(k)localStorage.setItem('tomtomKey',k.trim());}
+  async function search(q){ await askKey();
     const res=await fetch('https://api.tomtom.com/search/2/search/'+encodeURIComponent(q)+'.json?key='+encodeURIComponent(localStorage.getItem('tomtomKey')||'')+'&countrySet=TW&lat=25.008&lon=121.515&limit=40&language=zh-TW');
     const j=await res.json();
     let items=(j.results||[]).map(r=>{const a=r.address||{};const main=(r.poi&&r.poi.name)||a.streetName||q;const area=a.freeformAddress||[a.countrySubdivision,a.municipality,a.municipalitySubdivision,a.streetName,a.streetNumber].filter(Boolean).join(' ');return{main,area,lat:r.position.lat,lon:r.position.lon};}).filter(it=>it.area);
@@ -200,7 +200,7 @@ function addrVariants(q){
   push(v.replace(/\d+弄.*$/,''));
   return out;
 }
-async function geocode(q){ if(!localStorage.getItem('tomtomKey')){const k=prompt('請貼上你的 TomTom 金鑰\n（免費註冊 my.tomtom.com）');if(k)localStorage.setItem('tomtomKey',k.trim());}
+async function geocode(q){ await askKey();
   for(const v of addrVariants(q)){
     const url='https://api.tomtom.com/search/2/search/'+encodeURIComponent(v)+'.json?key='+encodeURIComponent(localStorage.getItem('tomtomKey')||'')+'&countrySet=TW&lat=25.008&lon=121.515&limit=10&language=zh-TW';
     const res=await fetch(url);
@@ -258,5 +258,5 @@ async function calc(){
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
-</body>
+<div id="keyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center"><div style="background:#1c1c1e;border-radius:16px;padding:20px;width:86%;max-width:380px"><div style="font-size:19px;line-height:1.5">請貼上你的 TomTom 金鑰<br>（免費註冊 my.tomtom.com）</div><input id="keyInput" style="width:100%;margin:16px 0;padding:12px;border-radius:10px;border:1px solid #444;background:#2c2c2e;color:#fff;font-size:16px;box-sizing:border-box"><div style="display:flex;justify-content:flex-end;gap:24px"><button id="keyCancel" style="background:none;border:none;color:#0a84ff;font-size:18px">取消</button><button id="keyOk" style="background:none;border:none;color:#0a84ff;font-size:18px">確認</button></div></div></div><script>function askKey(){return new Promise(r=>{if(localStorage.getItem('tomtomKey'))return r();const m=document.getElementById('keyModal');m.style.display='flex';document.getElementById('keyOk').onclick=()=>{const v=document.getElementById('keyInput').value.trim();if(v)localStorage.setItem('tomtomKey',v);m.style.display='none';r();};document.getElementById('keyCancel').onclick=()=>{m.style.display='none';r();};});}</script></body>
 </html>
