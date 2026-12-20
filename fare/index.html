@@ -202,13 +202,13 @@ function addrVariants(q){
 }
 async function geocode(q){
   for(const v of addrVariants(q)){
-    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&countrycodes=tw&addressdetails=1&accept-language=zh-TW&viewbox=121.0,25.4,122.2,24.3&bounded=0&q='+encodeURIComponent(v);
+    const url='https://api.tomtom.com/search/2/search/'+encodeURIComponent(v)+'.json?key=NfxeeYwurVn2H2ASULZa9xHfhZCUTfbQ&countrySet=TW&lat=25.008&lon=121.515&limit=10&language=zh-TW';
     const res=await fetch(url);
     if(!res.ok)continue;
     const j=await res.json();
-    if(j.length){const num=(q.match(/(\d+)號/)||[])[1];const road=(q.match(/([\u4e00-\u9fff]{2,}(?:路|街|大道))/)||[])[1];
-      let pick=j.find(it=>num&&it.address&&String(it.address.house_number||'')===num)||j.find(it=>road&&it.address&&it.address.road===road)||j[0];
-      return{lat:parseFloat(pick.lat),lon:parseFloat(pick.lon),name:pick.display_name};}
+    if(j.results&&j.results.length){const num=(q.match(/(\d+)號/)||[])[1];
+      let pick=j.results.find(r=>num&&r.address&&String(r.address.streetNumber||'')===num)||j.results[0];
+      return{lat:pick.position.lat,lon:pick.position.lon,name:(pick.address&&pick.address.freeformAddress)||v};}
   }
   throw new Error('查不到「'+q+'」，請加上縣市區，或寫到路名巷弄');
 }
