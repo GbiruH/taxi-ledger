@@ -1,0 +1,8 @@
+{
+  "description": "個人健檢控制台，只回答有什麼壞了、什麼需要處理、什麼會越來越貴，含週額度 HP 條、專案卡、成本與儲存區。",
+  "entry": "client/dist/index.html",
+  "name": "健檢台",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "jian-jian-tai"
+}
