@@ -51,7 +51,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .cal .dow{text-align:center;color:#8a8f9a;font-size:14px;padding:4px 0}
 .cal .day{background:#1b1e24;border:1.5px solid transparent;border-radius:11px;min-height:56px;color:#fff;padding:5px 1px;text-align:center;min-width:0;overflow:hidden}
 .cal .day .dn{font-size:16px;font-weight:400}
-.cal .day .dt{font-size:10px;color:#3ddc68;font-weight:400;white-space:nowrap;letter-spacing:-.5px}
+.cal .day .dt{font-size:11px;line-height:1.25;color:#3ddc68;font-weight:400;white-space:nowrap;letter-spacing:-.5px}
 .cal .day.today{border-color:#2f9bff}
 .cal .day.sel{background:#17456e}
 .cal .day.dim{opacity:.28}
@@ -520,7 +520,7 @@ function renderHistory(){
   for(let d=1;d<=days;d++){
     const ds=y+"-"+pad(m+1)+"-"+pad(d);
     const b=document.createElement("button");b.className="day"+(ds===today?" today":"")+(ds===selDay?" sel":"");
-    b.innerHTML=`<div class="dn">${d}</div>`+(totals[ds]?`<div class="dt">${money(totals[ds])}</div>`:"");
+    b.innerHTML=`<div class="dn">${d}</div>`+(totals[ds]?`<div class="dt">${money(totals[ds]).replace(".",'<br>.')}</div>`:"");
     b.onclick=()=>{selDay=ds;renderHistory();};cal.appendChild(b);
   }
   const list=DB.records.filter(r=>r.workday===selDay).sort((a,b)=>a.ts-b.ts);
@@ -683,7 +683,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v53";
+const APP_VERSION="v54";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote"),btn=$("btnCheckUpdate"),t0=Date.now();
