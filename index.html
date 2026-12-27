@@ -111,7 +111,11 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .field label{display:block;color:#a8adb8;font-size:15px;margin-bottom:6px}
 .field input,.field select{width:100%;background:#1b1e24;border:1px solid #333842;color:#fff;border-radius:12px;padding:13px;font-size:17px}
 .bigbtn{width:100%;background:#2f9bff;color:#fff;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:400}
-.ghostbtn{width:100%;background:#23262e;color:#fff;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:400;margin-bottom:10px}
+.ghostbtn{width:100%;background:#23262e;color:#fff;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:400;margin-bottom:10px;transition:transform .08s,background .08s}
+.ghostbtn:active{transform:scale(.97);background:#2f9bff}
+.ghostbtn:disabled{opacity:.75}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .switch{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:17px}
 .switch input{width:52px;height:30px;accent-color:#3ddc68}
 .wdays{display:flex;gap:7px}
@@ -679,17 +683,19 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v51";
+const APP_VERSION="v52";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
-  const note=$("updateNote");
+  const note=$("updateNote"),btn=$("btnCheckUpdate"),t0=Date.now();
+  if(manual){btn.disabled=true;btn.innerHTML='<span class="spinner"></span>檢查中…';note.textContent="正在核對線上版本…";}
   try{
     const res=await fetch("sw.js?check="+Date.now(),{cache:"no-store"});
     const text=await res.text();
     const m=text.match(/taxi-ledger-(v\d+)/);
     const online=m?m[1]:null;
+    if(manual)await new Promise(r=>setTimeout(r,Math.max(0,700-(Date.now()-t0))));
     if(online&&online!==APP_VERSION){
-      if(manual)note.textContent="發現新版 "+online+"，更新中…";
+      if(manual){note.textContent="發現新版 "+online+"，更新中…";btn.innerHTML='<span class="spinner"></span>更新中…';toast("發現新版 "+online+"，更新中");}
       if("serviceWorker" in navigator){
         const reg=await navigator.serviceWorker.getRegistration();
         if(reg)await reg.update();
@@ -697,10 +703,10 @@ async function checkUpdate(manual){
       setTimeout(()=>location.reload(),800);
       return true;
     }
-    if(manual)note.textContent="已是最新版（"+APP_VERSION+"）。";
+    if(manual){note.textContent="已是最新版（"+APP_VERSION+"）。";btn.disabled=false;btn.textContent="檢查更新";toast("已是最新版 "+APP_VERSION);}
     return false;
   }catch(e){
-    if(manual)note.textContent="檢查失敗，請確認網路後再試。";
+    if(manual){note.textContent="檢查失敗，請確認網路後再試。";btn.disabled=false;btn.textContent="檢查更新";toast("檢查失敗，請確認網路",true);}
     return false;
   }
 }
