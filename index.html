@@ -71,7 +71,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .prow .pn{font-weight:400}
 .prow .pv{margin-left:auto;text-align:right}
 .prow .pv small{color:#8a8f9a;display:block}
-.sheet{position:fixed;inset:0;height:100dvh;box-sizing:border-box;background:#14161b;z-index:100;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.sheet{position:fixed;top:6dvh;bottom:6dvh;left:4%;right:4%;box-sizing:border-box;background:#14161b;z-index:100;display:none;flex-direction:column;padding:14px;border-radius:24px;box-shadow:0 12px 48px rgba(0,0,0,.65);border:1px solid #2b2f38;max-width:520px;margin:0 auto}
 .sheet.on{display:flex}
 .sheet .st{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:400;margin-bottom:10px}
 .sheet .st .ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:400;border:1px solid rgba(255,255,255,.28)}
@@ -93,7 +93,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .display.active{background:#14161b}
 .cursor{display:inline-block;width:2px;height:.95em;background:#fff;vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:86%;height:54dvh;flex:none;margin:auto;min-height:0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;flex:1;min-height:0}
 .pad button{background:#33363f;color:#fff;border:0;border-radius:16px;font-size:32px;font-weight:400;min-height:0;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .pad button:active{filter:brightness(1.4)}
 .pad .c{background:#e5483d}.pad .bk{background:#8a8f9a;color:#fff}
@@ -676,7 +676,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v44";
+const APP_VERSION="v45";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote");
