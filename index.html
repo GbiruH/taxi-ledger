@@ -75,7 +75,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .sheet.on{display:flex}
 .sheet .st{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:400;margin-bottom:10px}
 .sheet .st .ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:400;border:1px solid rgba(255,255,255,.28)}
-.display{background:#0b0c0f;border:1px solid #2b2f38;border-radius:16px;padding:9px 16px}
+.display{background:#1b1e24;border:1px solid #2b2f38;border-radius:16px;padding:9px 16px}
 .display .hint{color:#a8adb8;font-size:16px}
 .display .big{text-align:center;font-size:38px;font-weight:400;line-height:1.05}
 .display .rows{border-top:1px solid #262a32;margin-top:5px;padding-top:5px}
@@ -90,18 +90,18 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .couponrow input{flex:1;min-width:0;background:#262a32;border:0;border-radius:10px;color:#fff;font-size:17px;padding:8px 10px;outline:0}
 .couponrow .cval{flex:1;background:#262a32;border-radius:10px;color:#fff;font-size:17px;padding:4px 10px;min-height:20px}
 .couponrow.active{background:#262a32;border-color:#4a4f5a}
-.display.active{background:#14161b}
+.display.active{background:#1f222a}
 .cursor{display:inline-block;width:2px;height:.95em;background:#fff;vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;flex:1;min-height:0}
-.pad button{background:#33363f;color:#fff;border:0;border-radius:16px;font-size:32px;font-weight:400;min-height:0;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px;border:1px solid #333842;border-radius:18px;padding:14px}
+.pad button{background:#3a3d44;color:#fff;border:0;border-radius:14px;font-size:30px;min-height:64px;font-weight:400;min-height:0;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .pad button:active{filter:brightness(1.4)}
-.pad .c{background:#e5483d}.pad .bk{background:#8a8f9a;color:#fff}
-.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.pad .c{background:#f04438}.pad .bk{background:#a8adb8;color:#fff}
+.actions{display:flex;align-items:center;gap:12px;margin-top:16px}
 .actions button{border:0;border-radius:16px;font-size:23px;font-weight:400;padding:0;min-height:68px;display:flex;align-items:center;justify-content:center;line-height:1}
-.actions .cancel{background:#23262e;color:#2f9bff}
-.actions .save{background:#0a84ff;color:#fff}
-.actions .save:disabled{background:#123a5c;color:#8fb3d9}
+.actions .cancel{background:none;color:#2f9bff;flex:1}
+.actions .save{background:#2f9bff;color:#fff;flex:1.2;border-radius:18px}
+.actions .save:disabled{background:#f2f3f5;color:#9aa0ac}
 .actions .del{background:#3a2326;color:#ff5546}
 .actions .back{background:#e5483d;color:#fff;font-size:26px}
 .actions.two{grid-template-columns:1fr 1fr}
@@ -172,6 +172,14 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 #addSave{display:flex;align-items:center;justify-content:center;gap:9px;background:#14507e;color:#7d8a99;border-radius:18px;padding:12px;font-size:20px}
 #addSave svg{width:23px;height:23px;fill:currentColor}
 #addSave.ready{background:#2f9bff;color:#fff}
+#calcSheet{background:rgba(0,0,0,.6);padding:calc(70px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.calccard{background:#23262e;border-radius:26px;padding:20px 16px 16px;display:flex;flex-direction:column;max-height:100%;overflow-y:auto}
+#calcSheet .st .ic{border-radius:50%}
+.hintrow{display:flex;justify-content:space-between;align-items:center}
+#calcClear{background:none;border:0;color:#c9ccd4;font-size:22px;padding:0 2px;line-height:1;display:none}
+.modeseg{display:flex;margin:14px auto 0;border:1.5px solid #6b7280;border-radius:999px;overflow:hidden;width:min(340px,88%)}
+.modeseg button{flex:1;background:none;border:0;color:#e8eaef;font-size:17px;font-weight:400;padding:10px 0}
+.modeseg button.on{background:#46536b;color:#fff}
 </style>
 </head>
 <body>
@@ -222,10 +230,10 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 </div>
 
 <!-- 計算機 -->
-<div class="sheet" id="calcSheet">
+<div class="sheet" id="calcSheet"><div class="calccard">
   <div class="st"><span class="ic" id="calcIcon"></span><span id="calcTitle"></span></div>
   <div class="display">
-    <div class="hint" id="calcHint"></div>
+    <div class="hintrow"><div class="hint" id="calcHint"></div><button id="calcClear" aria-label="清除">×</button></div>
     <div class="big" id="calcBig">0</div>
     <div class="rows">
       <div class="kv"><span>實際收入：</span><span class="green" id="calcNet">$0</span></div>
@@ -233,16 +241,16 @@ h2.pt{font-size:24px;margin:6px 0 14px}
       <div class="kv"><span>平台抽成：</span><span class="red" id="calcComm">-</span></div>
     </div>
   </div>
+  <div class="modeseg" id="calcModeSeg"><button data-mode="fare" id="modeFare">原始車資</button><button data-mode="net" id="modeNet">淨收入</button></div>
   <div class="opts" id="calcOpts"></div>
   <div class="couponrow" id="calcCouponRow"><span>優惠券、點數</span><div class="cval" id="calcCouponVal">0</div></div>
   <div class="pad" id="pad"></div>
   <div class="actions" id="calcActions">
-    <button class="save" id="calcSave">儲存</button>
     <button class="cancel" id="calcCancel">取消</button>
-    <button class="back" id="calcBack">C</button>
     <button class="del" id="calcDelete" style="display:none">刪除</button>
+    <button class="save" id="calcSave">儲存</button>
   </div>
-</div>
+</div></div>
 
 <!-- 詳情 -->
 <div class="sheet" id="detailSheet">
@@ -314,7 +322,13 @@ const PLATFORMS=[
 ];
 const plat=id=>PLATFORMS.find(p=>p.id===id);
 const r2=n=>Math.round(n*100)/100;
-function calc(pid,opt,input,coupon){coupon=Math.max(0,r2(+coupon||0));
+function calc(pid,opt,input,coupon,mode){coupon=Math.max(0,r2(+coupon||0));
+  if(mode==="net"&&plat(pid).input==="fare"&&input>0){
+    let best=null;const lo=Math.floor(input),hi=Math.ceil(input*2.2)+120;
+    for(let f=lo;f<=hi;f++){const c=calc(pid,opt,f,coupon,"fare");const d=Math.abs(c.net-input);
+      if(!best||d<best.d)best={d,c};if(d===0)break;}
+    return best.c;
+  }
   input=Math.max(0,r2(+input||0));let fare,net,comm;
   const pct=(f,r)=>Math.ceil(f*r);
   switch(pid){
@@ -401,12 +415,11 @@ let calcState=null;
 function openCalc(pid,editId){
   const p=plat(pid);
   const rec=editId?DB.records.find(r=>r.id===editId):null;
-  calcState={pid,opt:rec?rec.option:(p.options?p.options[0].id:null),val:rec?String(rec.input):"0",coupon:rec?(rec.coupon||0):0,cval:rec&&rec.coupon?String(rec.coupon):"0",target:"amt",editId:editId||null};
+  calcState={pid,opt:rec?rec.option:(p.options?p.options[0].id:null),mode:p.input,val:rec?String(rec.input):"0",coupon:rec?(rec.coupon||0):0,cval:rec&&rec.coupon?String(rec.coupon):"0",target:"amt",editId:editId||null};
   $("calcIcon").textContent=p.short;$("calcIcon").style.background=p.bg;$("calcIcon").style.color=p.fg;
   $("calcIcon").style.fontSize=p.short.length>3?"15px":"22px";
-  $("calcTitle").textContent=p.name;$("calcHint").textContent=p.hint;
+  $("calcTitle").textContent=p.name;
   $("calcDelete").style.display=editId?"":"none";
-  $("calcBack").style.display=editId?"none":"";
   $("calcActions").className="actions";
   renderCalcOpts();renderCalc();
   $("calcSheet").classList.add("on");
@@ -420,30 +433,40 @@ function renderCalcOpts(){
 }
 function renderCalc(){
   const v=parseFloat(calcState.val||"0")||0;
+  const p=plat(calcState.pid);
+  $("calcModeSeg").style.display=(p.id==="tip"||p.id==="other")?"none":"flex";
+  $("modeFare").className=calcState.mode==="fare"?"on":"";
+  $("modeNet").className=calcState.mode==="net"?"on":"";
+  $("modeFare").textContent=(calcState.mode==="fare"?"✓ ":"")+"原始車資";
+  $("modeNet").textContent=(calcState.mode==="net"?"✓ ":"")+"淨收入";
+  $("calcHint").textContent=(p.id==="tip"||p.id==="other")?p.hint:(calcState.mode==="fare"?"請輸入原始車資：":"請輸入淨收入：");
+  $("calcClear").style.display=v?"block":"none";
   $("calcBig").innerHTML=(calcState.target==="amt"?(calcState.val==="0"?"":calcState.val)+'<span class="cursor"></span>':calcState.val);
   $("calcCouponRow").className="couponrow"+((calcState.pid==="yoxi"&&calcState.opt==="card")?" on":"")+(calcState.target==="coupon"?" active":"");
   $("calcCouponVal").innerHTML=(calcState.target==="coupon"?(calcState.cval==="0"?"":calcState.cval)+'<span class="cursor"></span>':calcState.cval);
   document.querySelector("#calcSheet .display").classList.toggle("active",calcState.target==="amt");
-  const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
+  const c=calc(calcState.pid,calcState.opt,v,calcState.coupon,calcState.mode);
   $("calcNet").textContent=money(c.net);$("calcFare").textContent=money(c.fare);
   $("calcComm").textContent=v?("-"+money(c.comm)):"-";
   $("calcSave").disabled=!v;
 }
 function buildPad(){
-  const padEl=$("pad");["7","8","9","4","5","6","1","2","3",".","0","←"].forEach(k=>{
+  const padEl=$("pad");["7","8","9","4","5","6","1","2","3","C","0","←"].forEach(k=>{
     const b=document.createElement("button");b.textContent=k;
-    if(k==="C"){b.className="c";b.style.gridColumn="span 3";}if(k==="←")b.className="bk";
+    if(k==="C")b.className="c";if(k==="←")b.className="bk";
     b.onclick=()=>{let v=calcState.target==="coupon"?calcState.cval:calcState.val;
       if(k==="←")v=v.length>1?v.slice(0,-1):"0";
-      else if(k==="."){if(!v.includes("."))v=v+".";}
-      else{const dec=v.split(".")[1];if(dec===undefined||dec.length<2)v=(v==="0"?k:v+k).slice(0,9);}
+      else if(k==="C")v="0";
+      else v=(v==="0"?k:v+k).slice(0,9);
       if(calcState.target==="coupon"){calcState.cval=v;calcState.coupon=parseFloat(v)||0;}else calcState.val=v;
       renderCalc();};
     padEl.appendChild(b);});
 }
 $("calcCouponRow").onclick=()=>{calcState.target="coupon";renderCalc();};
 document.querySelector("#calcSheet .display").onclick=()=>{calcState.target="amt";renderCalc();};
-$("calcBack").onclick=()=>{calcState.val="0";calcState.coupon=0;calcState.cval="0";calcState.target="amt";renderCalc();};
+$("calcClear").onclick=e=>{e.stopPropagation();calcState.val="0";calcState.target="amt";renderCalc();};
+$("modeFare").onclick=()=>{calcState.mode="fare";calcState.target="amt";renderCalc();};
+$("modeNet").onclick=()=>{calcState.mode="net";calcState.target="amt";renderCalc();};
 $("calcCancel").onclick=()=>$("calcSheet").classList.remove("on");
 $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   if(!confirm("確定刪除這筆紀錄？"))return;
@@ -451,7 +474,7 @@ $("calcDelete").onclick=()=>{if(!calcState.editId)return;
   $("calcSheet").classList.remove("on");$("detailSheet").classList.remove("on");renderAll();toast("已刪除");};
 $("calcSave").onclick=()=>{
   const v=parseFloat(calcState.val||"0")||0;if(!v)return;
-  const c=calc(calcState.pid,calcState.opt,v,calcState.coupon);
+  const c=calc(calcState.pid,calcState.opt,v,calcState.coupon,calcState.mode);
   if(calcState.editId){const r=DB.records.find(r=>r.id===calcState.editId);
     Object.assign(r,{option:calcState.opt,input:v,coupon:calcState.coupon||0,fare:c.fare,net:c.net,comm:c.comm});
     toast("已更新");
