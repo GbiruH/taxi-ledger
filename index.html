@@ -73,6 +73,8 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .prow .pv small{color:#8a8f9a;display:block}
 .sheet{position:fixed;top:12.5dvh;bottom:16.5dvh;left:4%;right:4%;box-sizing:border-box;background:#14161b;z-index:100;display:none;flex-direction:column;padding:14px;border-radius:24px;box-shadow:0 12px 48px rgba(0,0,0,.65);border:1px solid #2b2f38;max-width:520px;margin:0 auto}
 .sheet.on{display:flex}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:none}
+.backdrop.on{display:block}
 .sheet .st{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:400;margin-bottom:10px}
 .sheet .st .ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:400;border:1px solid rgba(255,255,255,.28)}
 .display{background:#0b0c0f;border:1px solid #2b2f38;border-radius:16px;padding:9px 16px}
@@ -227,6 +229,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 </div>
 
 <!-- 計算機 -->
+<div class="backdrop" id="calcBackdrop"></div>
 <div class="sheet" id="calcSheet">
   <div class="st"><span class="ic" id="calcIcon"></span><span id="calcTitle"></span></div>
   <div class="display">
@@ -676,7 +679,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v47";
+const APP_VERSION="v48";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote");
@@ -704,6 +707,7 @@ async function checkUpdate(manual){
 $("btnCheckUpdate").onclick=()=>checkUpdate(true);
 if("serviceWorker" in navigator){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload();});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});}
 checkUpdate(false);
+new MutationObserver(()=>{$("calcBackdrop").classList.toggle("on",$("calcSheet").classList.contains("on"));}).observe($("calcSheet"),{attributes:true,attributeFilter:["class"]});
 </script>
 </body>
 </html>
