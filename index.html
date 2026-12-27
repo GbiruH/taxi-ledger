@@ -679,7 +679,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v48";
+const APP_VERSION="v49";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote");
@@ -707,7 +707,8 @@ async function checkUpdate(manual){
 $("btnCheckUpdate").onclick=()=>checkUpdate(true);
 if("serviceWorker" in navigator){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload();});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});}
 checkUpdate(false);
-new MutationObserver(()=>{$("calcBackdrop").classList.toggle("on",$("calcSheet").classList.contains("on"));}).observe($("calcSheet"),{attributes:true,attributeFilter:["class"]});
+new MutationObserver(()=>{const on=$("calcSheet").classList.contains("on");$("calcBackdrop").classList.toggle("on",on);document.body.style.overflow=on?"hidden":"";document.body.style.touchAction=on?"none":"";}).observe($("calcSheet"),{attributes:true,attributeFilter:["class"]});
+$("calcBackdrop").addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
 </script>
 </body>
 </html>
