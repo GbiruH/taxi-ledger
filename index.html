@@ -208,6 +208,9 @@ h2.pt{font-size:24px;margin:6px 0 14px}
     <h2 class="pt">設定</h2>
     <div class="card"><h3>版本與更新</h3>
       <div class="kv"><span>目前版本</span><span id="appVer"></span></div>
+      <button class="ghostbtn" id="btnCheckUpdate">檢查更新</button>
+      <p class="note" id="updateNote">每次開啟 App 會自動核對線上版本，有新版自動更新，紀錄不會被動到。</p>
+    </div>
     <div class="card"><h3>大夜班模式</h3>
       <div class="switch"><span>啟用大夜班模式</span><input type="checkbox" id="setNight"></div>
       <div class="field"><label>跨日截止時間（凌晨幾點前算前一天）</label>
@@ -220,9 +223,6 @@ h2.pt{font-size:24px;margin:6px 0 14px}
       <button class="ghostbtn" id="btnImport">匯入備份</button>
       <input type="file" id="importFile" accept=".json,application/json" style="display:none">
       <p class="note">紀錄存在這支手機的瀏覽器裡。清除瀏覽器資料或換手機前，請先匯出備份。</p>
-    </div>
-      <button class="ghostbtn" id="btnCheckUpdate">檢查更新</button>
-      <p class="note" id="updateNote">每次開啟 App 會自動核對線上版本，有新版自動更新，紀錄不會被動到。</p>
     </div>
     <div class="card"><h3>關於</h3><p class="note">多元計程車帳本（PWA 版）。資料只存在你的裝置，不會上傳到任何伺服器。</p></div>
   </section>
@@ -679,7 +679,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v50";
+const APP_VERSION="v51";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote");
