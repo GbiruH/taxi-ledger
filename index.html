@@ -306,7 +306,7 @@ const PLATFORMS=[
  {id:"yoxi",name:"YOXI",short:"yoxi",bg:"#12263f",fg:"#fff",frame:"#2c2c2e",color:"#2e6fb0",input:"fare",hint:"請輸入原始車資：",
   options:[{id:"card",label:"刷卡 12%",rate:"12%"},{id:"spot5",label:"據點 5元",rate:"10% + 5元"},{id:"spot20",label:"據點 20元",rate:"10% + 20元"},{id:"cash",label:"現金 10%",rate:"10%"}]},
  {id:"bolt",name:"Bolt",short:"Bolt",bg:"#0d2c1d",fg:"#3ddc68",frame:"#2c2c2e",color:"#1e9e52",input:"net",hint:"請輸入實收金額：",rate:"20%"},
- {id:"line",name:"LINE TAXI",short:"T",bg:"#000",fg:"#fff",frame:"#2c2c2e",color:"#06c755",input:"net",hint:"請輸入實收金額：",rate:"19.5%"},
+ {id:"line",name:"LINE TAXI",short:"T",bg:"#000",fg:"#fff",frame:"#2c2c2e",color:"#06c755",input:"fare",hint:"請輸入原始車資：",rate:"19.5%"},
  {id:"haohuidu",name:"好會都",short:"M",bg:"#0b3d91",fg:"#ff5546",frame:"#2c2c2e",color:"#d63a2f",input:"fare",hint:"請輸入原始車資：",
   options:[{id:"d125",label:"12.5%",rate:"12.5%"},{id:"d20",label:"20%",rate:"20%"},{id:"d25",label:"25%",rate:"25%"},{id:"fixed",label:"固定價",rate:"固定價"}]},
  {id:"tip",name:"小費",short:"$",bg:"#1e9e52",fg:"#fff",frame:"#2c2c2e",color:"#1e9e52",input:"net",hint:"請輸入小費金額：",rate:"0%"},
@@ -327,7 +327,7 @@ function calc(pid,opt,input,coupon){coupon=Math.max(0,r2(+coupon||0));
       else{comm=pct(fare,.10);net=r2(fare-comm);}
       break;
     case "bolt":net=input;fare=r2(net/0.8);break;
-    case "line":net=input;fare=r2(net/0.805);break;
+    case "line":fare=input;comm=Math.round(fare*.17)+Math.round(fare*.025);net=r2(fare-comm);break;
     case "haohuidu":fare=input;
       if(opt==="fixed"){net=fare;comm=0;}
       else{const r=opt==="d125"?.125:opt==="d25"?.25:.20;comm=pct(fare,r);net=r2(fare-comm);}
