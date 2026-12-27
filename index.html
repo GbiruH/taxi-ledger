@@ -47,11 +47,11 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .calhead button{background:#23262e;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:18px}
 .calhead .mt{font-size:20px;font-weight:400}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cal .dow{text-align:center;color:#8a8f9a;font-size:14px;padding:4px 0}
-.cal .day{background:#1b1e24;border:1.5px solid transparent;border-radius:11px;min-height:56px;color:#fff;padding:5px 2px;text-align:center}
+.cal .day{background:#1b1e24;border:1.5px solid transparent;border-radius:11px;min-height:56px;color:#fff;padding:5px 1px;text-align:center;min-width:0;overflow:hidden}
 .cal .day .dn{font-size:16px;font-weight:400}
-.cal .day .dt{font-size:11px;color:#3ddc68;font-weight:400}
+.cal .day .dt{font-size:10px;color:#3ddc68;font-weight:400;white-space:nowrap;letter-spacing:-.5px}
 .cal .day.today{border-color:#2f9bff}
 .cal .day.sel{background:#17456e}
 .cal .day.dim{opacity:.28}
@@ -683,7 +683,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v52";
+const APP_VERSION="v53";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote"),btn=$("btnCheckUpdate"),t0=Date.now();
