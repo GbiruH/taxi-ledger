@@ -93,7 +93,7 @@ h2.pt{font-size:24px;margin:6px 0 14px}
 .display.active{background:#14161b}
 .cursor{display:inline-block;width:2px;height:.95em;background:#fff;vertical-align:-.12em;margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;flex:1;min-height:0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:86%;height:54dvh;flex:none;margin:auto;min-height:0}
 .pad button{background:#33363f;color:#fff;border:0;border-radius:16px;font-size:32px;font-weight:400;min-height:0;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .pad button:active{filter:brightness(1.4)}
 .pad .c{background:#e5483d}.pad .bk{background:#8a8f9a;color:#fff}
@@ -676,7 +676,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v43";
+const APP_VERSION="v44";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote");
