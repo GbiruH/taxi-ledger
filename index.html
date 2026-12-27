@@ -217,6 +217,11 @@ h2.pt{font-size:24px;margin:6px 0 14px}
       <input type="file" id="importFile" accept=".json,application/json" style="display:none">
       <p class="note">紀錄存在這支手機的瀏覽器裡。清除瀏覽器資料或換手機前，請先匯出備份。</p>
     </div>
+    <div class="card"><h3>版本與更新</h3>
+      <div class="kv"><span>目前版本</span><span id="appVer"></span></div>
+      <button class="ghostbtn" id="btnCheckUpdate">檢查更新</button>
+      <p class="note" id="updateNote">每次開啟 App 會自動核對線上版本，有新版自動更新，紀錄不會被動到。</p>
+    </div>
     <div class="card"><h3>關於</h3><p class="note">多元計程車帳本（PWA 版）。資料只存在你的裝置，不會上傳到任何伺服器。</p></div>
   </section>
 </div>
@@ -671,7 +676,34 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
+const APP_VERSION="v43";
+$("appVer").textContent=APP_VERSION;
+async function checkUpdate(manual){
+  const note=$("updateNote");
+  try{
+    const res=await fetch("sw.js?check="+Date.now(),{cache:"no-store"});
+    const text=await res.text();
+    const m=text.match(/taxi-ledger-(v\d+)/);
+    const online=m?m[1]:null;
+    if(online&&online!==APP_VERSION){
+      if(manual)note.textContent="發現新版 "+online+"，更新中…";
+      if("serviceWorker" in navigator){
+        const reg=await navigator.serviceWorker.getRegistration();
+        if(reg)await reg.update();
+      }
+      setTimeout(()=>location.reload(),800);
+      return true;
+    }
+    if(manual)note.textContent="已是最新版（"+APP_VERSION+"）。";
+    return false;
+  }catch(e){
+    if(manual)note.textContent="檢查失敗，請確認網路後再試。";
+    return false;
+  }
+}
+$("btnCheckUpdate").onclick=()=>checkUpdate(true);
 if("serviceWorker" in navigator){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload();});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});}
+checkUpdate(false);
 </script>
 </body>
 </html>
