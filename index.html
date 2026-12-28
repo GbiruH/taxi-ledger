@@ -520,7 +520,7 @@ function renderHistory(){
   for(let d=1;d<=days;d++){
     const ds=y+"-"+pad(m+1)+"-"+pad(d);
     const b=document.createElement("button");b.className="day"+(ds===today?" today":"")+(ds===selDay?" sel":"");
-    b.innerHTML=`<div class="dn">${d}</div>`+(totals[ds]?`<div class="dt">${money(totals[ds]).replace(".",'<br>.')}</div>`:"");
+    b.innerHTML=`<div class="dn">${d}</div>`+(totals[ds]?`<div class="dt">${money(totals[ds]).split('.')[0]}</div>`:"");
     b.onclick=()=>{selDay=ds;renderHistory();};cal.appendChild(b);
   }
   const list=DB.records.filter(r=>r.workday===selDay).sort((a,b)=>a.ts-b.ts);
@@ -683,7 +683,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 function renderAll(){renderQuick();renderHistory();renderAnalysis();renderSettings();}
 buildTiles();buildPad();renderAll();
 setInterval(renderDateLine,30000);
-const APP_VERSION="v54";
+const APP_VERSION="v55";
 $("appVer").textContent=APP_VERSION;
 async function checkUpdate(manual){
   const note=$("updateNote"),btn=$("btnCheckUpdate"),t0=Date.now();
