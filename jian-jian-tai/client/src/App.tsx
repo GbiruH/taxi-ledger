@@ -2,14 +2,10 @@
 // 頁面一律顯示快照；掃描/細查/下一步/技能檢討由空間派 agent 存回；
 // 核准走勾選複製短指令、貼回主聊天室，不做轉送按鈕、不做告警系統。
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import { api, type ApiResponse } from "./api";
-import type { Actions } from "../../server/src/actions";
-
-const FIELDS = actionFields<typeof Actions>();
 
 type State = ApiResponse<typeof api, "getState">;
 type Snapshot = NonNullable<State["snapshot"]>;
@@ -27,21 +23,24 @@ interface SelItem {
 
 const TZ = "Asia/Taipei";
 
+const timeFmt = new Intl.DateTimeFormat("zh-TW", {
+  timeZone: TZ,
+  month: "numeric",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+const numFmt = new Intl.NumberFormat("zh-TW");
+
 function fmtTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat("zh-TW", {
-    timeZone: TZ,
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(d);
+  return timeFmt.format(d);
 }
 
 function fmtNum(n: number): string {
-  return Math.round(n).toLocaleString("zh-TW");
+  return numFmt.format(Math.round(n));
 }
 
 function fmtTokens(n: number): string {
@@ -119,12 +118,24 @@ function findScrollContainer(el: HTMLElement): HTMLElement {
   return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
 }
 
+// 倒數自己每分鐘更新，不拖整頁重繪。
+function ResetCountdown({ resetAt }: { resetAt: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(t);
+  }, []);
+  return <div>{countdownText(resetAt, now)}</div>;
+}
+
 export function App() {
   const queryClient = useQueryClient();
   const stateQuery = useQuery({
     queryKey: ["state"],
     queryFn: () => api.getState({}),
-    refetchInterval: (q) => ((q.state.data?.jobs.length ?? 0) > 0 ? 4000 : false),
+    staleTime: 10000,
+    // 有派工在跑才輪詢；8 秒一次就夠（掃描約 90 秒），太密只會整頁反覆重繪變卡。
+    refetchInterval: (q) => ((q.state.data?.jobs.length ?? 0) > 0 ? 8000 : false),
   });
   const state = stateQuery.data;
   const snapshot = state?.snapshot ?? null;
@@ -134,18 +145,9 @@ export function App() {
   const noteFor = (kind: string, targetKey: string) =>
     state?.notes.find((n) => n.kind === kind && n.targetKey === targetKey) ?? null;
 
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(t);
-  }, []);
-
   const [selected, setSelected] = useState<Record<string, SelItem>>({});
   const [copied, setCopied] = useState<string>("");
   const [showTextbox, setShowTextbox] = useState(false);
-  const [reportOpenKey, setReportOpenKey] = useState<string | null>(null);
-  const [reportDrafts, setReportDrafts] = useState<Record<string, string>>({});
-  const [reportError, setReportError] = useState("");
   const [closeTarget, setCloseTarget] = useState<Project | null>(null);
   const [clearMemory, setClearMemory] = useState(false);
   const [notice, setNotice] = useState("");
@@ -180,29 +182,6 @@ export function App() {
       if (r.error) setNotice(`下一步派工失敗：${r.error}`);
     },
     onError: onErr("下一步"),
-    onSettled: invalidate,
-  });
-  const report = useMutation({
-    mutationFn: (args: { project: Project; text: string }) =>
-      api.requestReport({
-        projectKey: args.project.key,
-        title: args.project.title,
-        state: args.project.state,
-        report: args.text,
-      }),
-    onSuccess: (r, args) => {
-      if (r.error) {
-        setNotice(`回報派工失敗：${r.error}`);
-      } else if (!r.started) {
-        setNotice("這個專案的回報已在處理中，等它回來");
-      } else {
-        setNotice("");
-        setReportError("");
-        setReportOpenKey(null);
-        setReportDrafts((prev) => ({ ...prev, [args.project.key]: "" }));
-      }
-    },
-    onError: onErr("回報狀態"),
     onSettled: invalidate,
   });
   const skillReview = useMutation({
@@ -291,20 +270,90 @@ export function App() {
     return lines.join("\n");
   }, [selected, snapshotLine]);
 
-  const doCopy = async (label: string, text: string) => {
+  const doCopy = useCallback(async (label: string, text: string) => {
     const ok = await copyText(text);
     setCopied(ok ? label : "");
     setNotice(ok ? "" : "複製失敗，請展開全選文字框手動複製");
     if (ok) setTimeout(() => setCopied(""), 2500);
-  };
+  }, []);
 
-  const toggleSelect = (item: SelItem) =>
+  const toggleSelect = useCallback((item: SelItem) => {
     setSelected((prev) => {
       const next = { ...prev };
       if (next[item.id]) delete next[item.id];
       else next[item.id] = item;
       return next;
     });
+  }, []);
+
+  // 穩定 handler，讓 memo 的卡片在輪詢/勾選時不用整批重繪。
+  const onToggleFinding = useCallback(
+    (f: Finding) =>
+      toggleSelect({
+        id: `finding:${f.code}`,
+        zone: f.zone,
+        category: f.category,
+        code: f.code,
+        title: f.title,
+        verb: f.verb,
+      }),
+    [toggleSelect],
+  );
+  const onOrganizeFinding = useCallback(
+    (f: Finding) => {
+      void doCopy(
+        `organize:${f.code}`,
+        `${snapshotLine}\n${f.zone}｜${f.category}：整理 ${f.code} ${f.title}，先給建議與風險，我核准才改。`,
+      );
+    },
+    [doCopy, snapshotLine],
+  );
+  const onDeepZone = useCallback((zone: string) => deep.mutate(zone), [deep.mutate]);
+  const onCancelDeepZone = useCallback(
+    (zone: string) => cancelJob.mutate({ kind: "deep", targetKey: zone }),
+    [cancelJob.mutate],
+  );
+  const onSkillReview = useCallback(
+    (name: string) => skillReview.mutate(name),
+    [skillReview.mutate],
+  );
+  const onCancelSkill = useCallback(
+    (name: string) => cancelJob.mutate({ kind: "skill", targetKey: name }),
+    [cancelJob.mutate],
+  );
+  const onCancelNext = useCallback(
+    (key: string) => cancelJob.mutate({ kind: "next", targetKey: key }),
+    [cancelJob.mutate],
+  );
+  const onToggleContext = useCallback(
+    (proj: Project) =>
+      toggleSelect({
+        id: `context:${proj.key}`,
+        zone: "進行中專案",
+        category: "上下文遺失",
+        code: null,
+        title: `${proj.title}（自己讀追蹤紀錄與記憶找回上下文）`,
+        verb: "找回上下文",
+      }),
+    [toggleSelect],
+  );
+  const onNextStep = useCallback(
+    (proj: Project) => {
+      captureAnchor(proj.key);
+      nextStep.mutate(proj);
+    },
+    // captureAnchor 只讀 ref，身份不需追蹤
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nextStep.mutate],
+  );
+  const registerCardRef = useCallback((key: string, el: HTMLElement | null) => {
+    if (el) cardRefs.current.set(key, el);
+    else cardRefs.current.delete(key);
+  }, []);
+  const onCloseProject = useCallback((proj: Project) => {
+    setClearMemory(false);
+    setCloseTarget(proj);
+  }, []);
 
   if (stateQuery.isPending) {
     return (
@@ -335,7 +384,7 @@ export function App() {
   const scanPending = jobPending("scan", "all");
   const remaining = snapshot?.quota.remainingPct ?? null;
   const hpDanger = remaining !== null && remaining < 20;
-  const projection = projectionText(state, now);
+  const projection = projectionText(state, Date.now());
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -357,7 +406,7 @@ export function App() {
                   </div>
                 </div>
                 <div className="text-right text-sm text-[var(--dim)]">
-                  <div>{countdownText(snapshot.quota.resetAt, now)}</div>
+                  <ResetCountdown resetAt={snapshot.quota.resetAt} />
                   <div className="mono text-xs">重置 {fmtTime(snapshot.quota.resetAt)}</div>
                   {snapshot.quota.extraPoolLabel && (
                     <div className="mt-1 text-xs">
@@ -406,7 +455,7 @@ export function App() {
                 取消等待
               </button>
             )}
-            <span className="text-xs text-[var(--dim)]">
+            <span className="w-full text-xs leading-relaxed text-[var(--dim)]">
               {snapshot
                 ? `快照資料截至 ${fmtTime(snapshot.takenAt)}，不是即時數據`
                 : "尚無快照"}
@@ -432,10 +481,11 @@ export function App() {
         <ZoneHeader
           title="狀態異常待確認"
           asOf={snapshot ? fmtTime(snapshot.takenAt) : null}
-          deepSubtitle="逐項讀異常與嫌疑背後的原始紀錄，驗證哪些真的成立"
+          deepSubtitle="逐項讀原始紀錄，驗證哪些異常真的成立"
           deepPending={jobPending("deep", "狀態異常待確認")}
-          onDeep={() => deep.mutate("狀態異常待確認")}
-          onCancelDeep={() => cancelJob.mutate({ kind: "deep", targetKey: "狀態異常待確認" })}
+          onDeep={onDeepZone}
+          onCancelDeep={onCancelDeepZone}
+          zone="狀態異常待確認"
         />
         {verifiedFindings.length === 0 && (
           <p className="py-2 text-sm text-[var(--dim)]">目前沒有已驗證的異常。</p>
@@ -446,22 +496,8 @@ export function App() {
               key={f.code}
               finding={f}
               checked={Boolean(selected[`finding:${f.code}`])}
-              onToggle={() =>
-                toggleSelect({
-                  id: `finding:${f.code}`,
-                  zone: f.zone,
-                  category: f.category,
-                  code: f.code,
-                  title: f.title,
-                  verb: f.verb,
-                })
-              }
-              onOrganize={() =>
-                doCopy(
-                  `organize:${f.code}`,
-                  `${snapshotLine}\n${f.zone}｜${f.category}：整理 ${f.code} ${f.title}，先給建議與風險，我核准才改。`,
-                )
-              }
+              onToggle={onToggleFinding}
+              onOrganize={onOrganizeFinding}
               organizeCopied={copied === `organize:${f.code}`}
             />
           ))}
@@ -479,8 +515,8 @@ export function App() {
                   finding={f}
                   selectable={false}
                   checked={false}
-                  onToggle={() => {}}
-                  onOrganize={() => {}}
+                  onToggle={onToggleFinding}
+                  onOrganize={onOrganizeFinding}
                   organizeCopied={false}
                 />
               ))}
@@ -492,134 +528,36 @@ export function App() {
         <ZoneHeader
           title="進行中專案"
           asOf={snapshot ? fmtTime(snapshot.takenAt) : null}
-          deepSubtitle="逐個專案讀追蹤紀錄、排程與相關聊天室，查過期與矛盾"
+          deepSubtitle="逐個專案查追蹤、排程與聊天室的過期與矛盾"
           deepPending={jobPending("deep", "進行中專案")}
-          onDeep={() => deep.mutate("進行中專案")}
-          onCancelDeep={() => cancelJob.mutate({ kind: "deep", targetKey: "進行中專案" })}
+          onDeep={onDeepZone}
+          onCancelDeep={onCancelDeepZone}
+          zone="進行中專案"
         />
         {!snapshot || snapshot.projects.length === 0 ? (
           <p className="py-2 text-sm text-[var(--dim)]">快照裡沒有進行中專案。</p>
         ) : (
           <div className="space-y-3">
-            {snapshot.projects.map((p) => {
-              const nextNote = noteFor("next_step", p.key);
-              const closeNote = noteFor("close_result", p.key);
-              const nextPending = jobPending("next", p.key);
-              const closePending = jobPending("close", p.key);
-              const projectFindings = state.findings.filter((f) => f.projectKey === p.key);
-              return (
-                <article
-                  key={p.key}
-                  ref={(el) => {
-                    if (el) cardRefs.current.set(p.key, el);
-                    else cardRefs.current.delete(p.key);
-                  }}
-                  className="rounded-[var(--radius)] bg-[var(--surface)] p-4"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-base font-semibold">{p.title}</h3>
-                    {p.stateAsOf && (
-                      <span className="mono text-xs text-[var(--dim)]">
-                        狀態截至 {fmtTime(p.stateAsOf)}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-sm">{p.state}</p>
-                  {(p.schedules.length > 0 || p.spaces.length > 0 || p.chats.length > 0) && (
-                    <ul className="mt-2 space-y-1 text-xs text-[var(--dim)]">
-                      {p.schedules.map((s, i) => (
-                        <li key={`s-${i}`}>
-                          排程：{s.label}
-                          {s.nextRun ? ` · 下次 ${fmtTime(s.nextRun)}` : ""}
-                          {s.enabled ? "" : " · 已停用"}
-                        </li>
-                      ))}
-                      {p.spaces.map((s) => (
-                        <li key={`sp-${s}`}>空間：{s}</li>
-                      ))}
-                      {p.chats.map((c) => (
-                        <li key={`ch-${c}`}>聊天室：{c}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {projectFindings.length > 0 && (
-                    <p className="mt-2 text-xs" style={{ color: "var(--warn)" }}>
-                      相關項目：{projectFindings.map((f) => `${f.code} ${f.title}`).join("、")}
-                    </p>
-                  )}
-                  {p.contextLost && (
-                    <label className="mt-3 flex items-start gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        className="mt-1 h-4 w-4 shrink-0"
-                        checked={Boolean(selected[`context:${p.key}`])}
-                        onChange={() =>
-                          toggleSelect({
-                            id: `context:${p.key}`,
-                            zone: "進行中專案",
-                            category: "上下文遺失",
-                            code: null,
-                            title: `${p.title}（自己讀追蹤紀錄與記憶找回上下文）`,
-                            verb: "找回上下文",
-                          })
-                        }
-                      />
-                      <span>上下文遺失：勾選帶出指令，請 Muse 自己讀追蹤紀錄與記憶找回來</span>
-                    </label>
-                  )}
-                  {(nextPending || nextNote) && (
-                    <div className="mt-3 rounded-lg bg-[var(--surface-alt)] p-3 text-sm">
-                      {nextPending ? (
-                        <span className="text-[var(--dim)]">
-                          Muse 想下一步中……
-                          <button
-                            type="button"
-                            className="ml-2 text-xs underline"
-                            onClick={() => cancelJob.mutate({ kind: "next", targetKey: p.key })}
-                          >
-                            取消等待
-                          </button>
-                        </span>
-                      ) : (
-                        nextNote?.text
-                      )}
-                    </div>
-                  )}
-                  {closePending && (
-                    <p className="mt-3 text-sm text-[var(--dim)]">結案處理中……</p>
-                  )}
-                  {closeNote && !closePending && (
-                    <p className="mt-3 text-sm" style={{ color: "var(--ok)" }}>
-                      {closeNote.text}（按「更新數據」刷新專案清單）
-                    </p>
-                  )}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={nextPending}
-                      onClick={() => {
-                        captureAnchor(p.key);
-                        nextStep.mutate(p);
-                      }}
-                      className="rounded-lg bg-[var(--surface-alt)] px-3 py-1.5 text-sm disabled:opacity-50"
-                    >
-                      下一步？
-                    </button>
-                    <button
-                      type="button"
-                      disabled={closePending}
-                      onClick={() => {
-                        setClearMemory(false);
-                        setCloseTarget(p);
-                      }}
-                      className="rounded-lg bg-[var(--surface-alt)] px-3 py-1.5 text-sm disabled:opacity-50"
-                    >
-                      結案
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+            {snapshot.projects.map((p) => (
+              <ProjectCard
+                key={p.key}
+                project={p}
+                nextNoteText={noteFor("next_step", p.key)?.text ?? null}
+                closeNoteText={noteFor("close_result", p.key)?.text ?? null}
+                nextPending={jobPending("next", p.key)}
+                closePending={jobPending("close", p.key)}
+                relatedText={state.findings
+                  .filter((f) => f.projectKey === p.key)
+                  .map((f) => `${f.code} ${f.title}`)
+                  .join("、")}
+                contextChecked={Boolean(selected[`context:${p.key}`])}
+                onToggleContext={onToggleContext}
+                onNext={onNextStep}
+                onClose={onCloseProject}
+                onCancelNext={onCancelNext}
+                registerRef={registerCardRef}
+              />
+            ))}
           </div>
         )}
 
@@ -634,12 +572,12 @@ export function App() {
             copied={copied}
             deepPending={jobPending("deep", "成本與累積")}
             storageDeepPending={jobPending("deep", "儲存")}
-            onDeep={(zone) => deep.mutate(zone)}
-            onCancelDeep={(zone) => cancelJob.mutate({ kind: "deep", targetKey: zone })}
-            skillReviewPending={(name) => jobPending("skill", name)}
-            onSkillReview={(name) => skillReview.mutate(name)}
-            onCancelSkill={(name) => cancelJob.mutate({ kind: "skill", targetKey: name })}
-            noteFor={noteFor}
+            onDeep={onDeepZone}
+            onCancelDeep={onCancelDeepZone}
+            jobs={jobs}
+            onSkillReview={onSkillReview}
+            onCancelSkill={onCancelSkill}
+            notes={state.notes}
             skillsDeepPending={jobPending("deep", "技能參考")}
           />
         )}
@@ -778,48 +716,167 @@ export function App() {
   );
 }
 
+const ProjectCard = memo(function ProjectCard(props: {
+  project: Project;
+  nextNoteText: string | null;
+  closeNoteText: string | null;
+  nextPending: boolean;
+  closePending: boolean;
+  relatedText: string;
+  contextChecked: boolean;
+  onToggleContext: (p: Project) => void;
+  onNext: (p: Project) => void;
+  onClose: (p: Project) => void;
+  onCancelNext: (key: string) => void;
+  registerRef: (key: string, el: HTMLElement | null) => void;
+}) {
+  const p = props.project;
+  return (
+    <article
+      ref={(el) => props.registerRef(p.key, el)}
+      className="rounded-[var(--radius)] bg-[var(--surface)] p-4"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 className="min-w-0 text-base font-semibold leading-snug [text-wrap:balance]">
+          {p.title}
+        </h3>
+        {p.stateAsOf && (
+          <span className="mono shrink-0 text-xs text-[var(--dim)]">
+            狀態截至 {fmtTime(p.stateAsOf)}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-sm leading-relaxed">{p.state}</p>
+      {(p.schedules.length > 0 || p.spaces.length > 0 || p.chats.length > 0) && (
+        <ul className="mt-2 space-y-1 text-xs text-[var(--dim)]">
+          {p.schedules.map((sch, i) => (
+            <li key={`s-${i}`}>
+              排程：{sch.label}
+              {sch.nextRun ? ` · 下次 ${fmtTime(sch.nextRun)}` : ""}
+              {sch.enabled ? "" : " · 已停用"}
+            </li>
+          ))}
+          {p.spaces.map((sp) => (
+            <li key={`sp-${sp}`}>空間：{sp}</li>
+          ))}
+          {p.chats.map((c) => (
+            <li key={`ch-${c}`}>聊天室：{c}</li>
+          ))}
+        </ul>
+      )}
+      {props.relatedText && (
+        <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--warn)" }}>
+          相關項目：{props.relatedText}
+        </p>
+      )}
+      {p.contextLost && (
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 shrink-0"
+            checked={props.contextChecked}
+            onChange={() => props.onToggleContext(p)}
+          />
+          <span>上下文遺失：勾選帶出指令，請 Muse 自己讀追蹤紀錄與記憶找回來</span>
+        </label>
+      )}
+      {(props.nextPending || props.nextNoteText) && (
+        <div className="mt-3 rounded-lg bg-[var(--surface-alt)] p-3 text-sm leading-relaxed">
+          {props.nextPending ? (
+            <span className="text-[var(--dim)]">
+              Muse 想下一步中……
+              <button
+                type="button"
+                className="ml-2 text-xs underline"
+                onClick={() => props.onCancelNext(p.key)}
+              >
+                取消等待
+              </button>
+            </span>
+          ) : (
+            props.nextNoteText
+          )}
+        </div>
+      )}
+      {props.closePending && <p className="mt-3 text-sm text-[var(--dim)]">結案處理中……</p>}
+      {props.closeNoteText && !props.closePending && (
+        <p className="mt-3 text-sm" style={{ color: "var(--ok)" }}>
+          {props.closeNoteText}（按「更新數據」刷新專案清單）
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={props.nextPending}
+          onClick={() => props.onNext(p)}
+          className="rounded-lg bg-[var(--surface-alt)] px-3 py-1.5 text-sm disabled:opacity-50"
+        >
+          下一步？
+        </button>
+        <button
+          type="button"
+          disabled={props.closePending}
+          onClick={() => props.onClose(p)}
+          className="rounded-lg bg-[var(--surface-alt)] px-3 py-1.5 text-sm disabled:opacity-50"
+        >
+          結案
+        </button>
+      </div>
+    </article>
+  );
+});
+
 function ZoneHeader(props: {
   title: string;
+  zone?: string;
   asOf: string | null;
   deepSubtitle: string;
   deepPending: boolean;
-  onDeep: () => void;
-  onCancelDeep: () => void;
+  onDeep: (zone: string) => void;
+  onCancelDeep: (zone: string) => void;
 }) {
+  const zone = props.zone ?? props.title;
   return (
-    <div className="mt-8 flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border)] pb-2">
-      <div>
-        <h2 className="text-lg font-semibold">{props.title}</h2>
-        {props.asOf && (
-          <div className="text-xs text-[var(--dim)]">資料截至 {props.asOf}（快照）</div>
-        )}
-      </div>
-      <div className="text-right">
-        <button
-          type="button"
-          disabled={props.deepPending}
-          onClick={props.onDeep}
-          className="rounded-lg bg-[var(--surface)] px-3 py-1.5 text-sm disabled:opacity-50"
-        >
-          {props.deepPending ? "逐項細查中……" : "逐項細查"}
-        </button>
-        <div className="mt-1 max-w-[16rem] text-xs text-[var(--dim)]">{props.deepSubtitle}</div>
-        {props.deepPending && (
-          <button type="button" className="text-xs text-[var(--dim)] underline" onClick={props.onCancelDeep}>
-            取消等待
+    <div className="mt-8 border-b border-[var(--border)] pb-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold leading-snug">{props.title}</h2>
+          {props.asOf && (
+            <div className="mt-0.5 text-xs text-[var(--dim)]">資料截至 {props.asOf}（快照）</div>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {props.deepPending && (
+            <button
+              type="button"
+              className="text-xs text-[var(--dim)] underline"
+              onClick={() => props.onCancelDeep(zone)}
+            >
+              取消等待
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={props.deepPending}
+            onClick={() => props.onDeep(zone)}
+            className="rounded-lg bg-[var(--surface)] px-3 py-1.5 text-sm disabled:opacity-50"
+          >
+            {props.deepPending ? "逐項細查中……" : "逐項細查"}
           </button>
-        )}
+        </div>
       </div>
+      {/* 副標整行靠左，不再塞右欄擠出孤字跳行 */}
+      <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">{props.deepSubtitle}</p>
     </div>
   );
 }
 
-function FindingCard(props: {
+const FindingCard = memo(function FindingCard(props: {
   finding: Finding;
   selectable?: boolean;
   checked: boolean;
-  onToggle: () => void;
-  onOrganize: () => void;
+  onToggle: (f: Finding) => void;
+  onOrganize: (f: Finding) => void;
   organizeCopied: boolean;
 }) {
   const f = props.finding;
@@ -832,7 +889,7 @@ function FindingCard(props: {
             type="checkbox"
             className="mt-1 h-5 w-5 shrink-0"
             checked={props.checked}
-            onChange={props.onToggle}
+            onChange={() => props.onToggle(f)}
             aria-label={`勾選 ${f.code} ${f.title}`}
           />
         )}
@@ -857,10 +914,10 @@ function FindingCard(props: {
               {f.verified ? "細查已驗證" : "機械嫌疑，未驗證"}
             </span>
           </span>
-          <span className="mt-1 block text-base font-medium">{f.title}</span>
+          <span className="mt-1.5 block text-base font-medium leading-snug [text-wrap:balance]">{f.title}</span>
         </span>
       </label>
-      <dl className="mt-3 space-y-1.5 text-sm">
+      <dl className="mt-3 space-y-1.5 text-sm leading-relaxed [overflow-wrap:anywhere]">
         <div>
           <dt className="inline text-[var(--dim)]">原狀態：</dt>
           <dd className="inline">{f.original || "—"}</dd>
@@ -877,7 +934,7 @@ function FindingCard(props: {
       {selectable && (
         <button
           type="button"
-          onClick={props.onOrganize}
+          onClick={() => props.onOrganize(f)}
           className="mt-3 rounded-lg bg-[var(--surface-alt)] px-3 py-1.5 text-sm"
         >
           {props.organizeCopied ? "已複製，貼回主聊天室" : "整理這個"}
@@ -885,9 +942,9 @@ function FindingCard(props: {
       )}
     </article>
   );
-}
+});
 
-function CostAndStorage(props: {
+const CostAndStorage = memo(function CostAndStorage(props: {
   snapshot: Snapshot;
   state: State;
   selected: Record<string, SelItem>;
@@ -900,10 +957,10 @@ function CostAndStorage(props: {
   skillsDeepPending: boolean;
   onDeep: (zone: string) => void;
   onCancelDeep: (zone: string) => void;
-  skillReviewPending: (name: string) => boolean;
+  jobs: State["jobs"];
   onSkillReview: (name: string) => void;
   onCancelSkill: (name: string) => void;
-  noteFor: (kind: string, targetKey: string) => State["notes"][number] | null;
+  notes: State["notes"];
 }) {
   const { snapshot, state } = props;
   const cost = snapshot.cost;
@@ -926,10 +983,10 @@ function CostAndStorage(props: {
       <ZoneHeader
         title="成本與累積"
         asOf={fmtTime(snapshot.takenAt)}
-        deepSubtitle="讀 MEMORY.md 各分區與聊天室花費，查矛盾、被推翻的舊狀態、平均持續墊高的聊天室"
+        deepSubtitle="讀 MEMORY.md 與聊天室花費，查矛盾與平均墊高"
         deepPending={props.deepPending}
-        onDeep={() => props.onDeep("成本與累積")}
-        onCancelDeep={() => props.onCancelDeep("成本與累積")}
+        onDeep={props.onDeep}
+        onCancelDeep={props.onCancelDeep}
       />
 
       <div className="mt-4 rounded-[var(--radius)] bg-[var(--surface)] p-4">
@@ -1044,10 +1101,10 @@ function CostAndStorage(props: {
       <ZoneHeader
         title="儲存"
         asOf={fmtTime(snapshot.takenAt)}
-        deepSubtitle="逐個大目錄看用途與最後活動，給保留/整理建議與風險，不直接刪"
+        deepSubtitle="逐個大目錄看用途與最後活動，給整理建議、不直接刪"
         deepPending={props.storageDeepPending}
-        onDeep={() => props.onDeep("儲存")}
-        onCancelDeep={() => props.onCancelDeep("儲存")}
+        onDeep={props.onDeep}
+        onCancelDeep={props.onCancelDeep}
       />
       <div className="mt-4 rounded-[var(--radius)] bg-[var(--surface)] p-4">
         <ul className="divide-y divide-[var(--border)]">
@@ -1142,8 +1199,8 @@ function CostAndStorage(props: {
           >
             {props.skillsDeepPending ? "逐項細查中……" : "逐項細查"}
           </button>
-          <span className="text-xs text-[var(--dim)]">
-            逐個技能讀 SKILL.md，查過期、與現行規則矛盾、彼此重疊
+          <span className="w-full text-xs leading-relaxed text-[var(--dim)]">
+            逐個技能讀 SKILL.md，查過期、矛盾與重疊
           </span>
           {props.skillsDeepPending && (
             <button
@@ -1157,8 +1214,8 @@ function CostAndStorage(props: {
         </div>
         <ul className="mt-3 divide-y divide-[var(--border)]">
           {snapshot.skills.map((skill) => {
-            const reviewNote = props.noteFor("skill_review", skill.name);
-            const pending = props.skillReviewPending(skill.name);
+            const reviewNote = props.notes.find((n) => n.kind === "skill_review" && n.targetKey === skill.name) ?? null;
+            const pending = props.jobs.some((j) => j.kind === "skill" && j.targetKey === skill.name);
             const skillFindings = state.findings.filter(
               (f) => f.zone === "技能參考" && f.projectKey === skill.name,
             );
@@ -1252,4 +1309,4 @@ function CostAndStorage(props: {
       </details>
     </>
   );
-}
+});

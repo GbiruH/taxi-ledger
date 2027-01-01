@@ -360,15 +360,44 @@ export const Actions = {
         .from(schema.snapshots)
         .orderBy(desc(schema.snapshots.id))
         .limit(10);
-      const parsed = rows
-        .map((r) => {
+      // 只完整驗證最新一份快照；歷史投影只需要三個欄位，輕量讀取即可，
+      // 不必每次輪詢都把十份完整快照逐份 Zod 解析（頁面卡頓來源之一）。
+      let latest: SnapshotPayload | null = null;
+      for (const r of rows) {
+        try {
+          latest = snapshotPayloadSchema.parse(JSON.parse(r.payload));
+          break;
+        } catch {
+          // 這份壞了就試下一份
+        }
+      }
+      const history = rows
+        .slice()
+        .reverse()
+        .flatMap((r) => {
           try {
-            return snapshotPayloadSchema.parse(JSON.parse(r.payload));
+            const p = JSON.parse(r.payload) as {
+              takenAt?: unknown;
+              quota?: { remainingPct?: unknown; resetAt?: unknown };
+            };
+            if (
+              typeof p.takenAt === "string" &&
+              typeof p.quota?.remainingPct === "number" &&
+              typeof p.quota?.resetAt === "string"
+            ) {
+              return [
+                {
+                  takenAt: p.takenAt,
+                  remainingPct: p.quota.remainingPct,
+                  resetAt: p.quota.resetAt,
+                },
+              ];
+            }
           } catch {
-            return null;
+            // 壞掉的歷史快照直接略過
           }
-        })
-        .filter((p): p is SnapshotPayload => p !== null);
+          return [];
+        });
       const findingRows = await db
         .select()
         .from(schema.findings)
@@ -430,15 +459,8 @@ export const Actions = {
         }
       }
       return {
-        snapshot: parsed[0] ?? null,
-        history: parsed
-          .slice()
-          .reverse()
-          .map((p) => ({
-            takenAt: p.takenAt,
-            remainingPct: p.quota.remainingPct,
-            resetAt: p.quota.resetAt,
-          })),
+        snapshot: latest,
+        history,
         findings: findingRows.map((f) => ({
           code: f.code,
           dedupeKey: f.dedupeKey,
@@ -459,12 +481,17 @@ export const Actions = {
           targetKey: j.kind === "deep" ? normalizeZone(j.targetKey) : j.targetKey,
           startedAt: j.startedAt.toISOString(),
         })),
-        notes: noteRows.map((n) => ({
+        // 只回頁面會顯示的筆記種類；內部通知紀錄不帶出，減少每次輪詢的資料量。
+        notes: noteRows
+          .filter((n) =>
+            ["next_step", "close_result", "skill_review", "report_result"].includes(n.kind),
+          )
+          .map((n) => ({
           kind: n.kind,
           targetKey: n.targetKey,
           text: n.text,
-          updatedAt: n.updatedAt.toISOString(),
-        })),
+            updatedAt: n.updatedAt.toISOString(),
+          })),
       };
     },
   }),
